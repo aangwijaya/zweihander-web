@@ -1,3 +1,5 @@
+import { productTag } from "./site";
+
 export function initTerminal(root, idLocale, onFinding) {
   const q = (s) => root.querySelector(s),
     all = (s) => [...root.querySelectorAll(s)],
@@ -549,9 +551,10 @@ export function initTerminal(root, idLocale, onFinding) {
       put(X, Y++, t("NEXT STEP", "LANGKAH BERIKUTNYA"), "d");
       text(X, Y, T, v[5]);
     }
-    put(1, 0, " ZWEIHANDER ", "a");
+    const title = ` ZWEIHANDER ${productTag} `;
+    put(1, 0, title, "a");
     put(
-      15,
+      title.length + 3,
       0,
       "/  " + (area.value === "Both" ? "Code + Host" : area.value),
       "d",
@@ -587,8 +590,9 @@ export function initTerminal(root, idLocale, onFinding) {
       );
     if (phone) {
       for (let i = 0; i < 4; i++) put(0, i, " ".repeat(W));
-      put(1, 0, " ZWEIHANDER ", "a");
-      put(16, 0, "DESIGN PREVIEW / SIMULATION", "d");
+      put(1, 0, title, "a");
+      const simulation = t("SIMULATION", "SIMULASI");
+      put(W - simulation.length - 1, 0, simulation, "d");
       put(
         1,
         2,
@@ -773,7 +777,9 @@ export function initTerminal(root, idLocale, onFinding) {
     q(".toolbar a").hidden = !v;
     screen.setAttribute(
       "aria-label",
-      "Zweihander · " +
+      `Zweihander ${productTag} · ` +
+        t("Simulation", "Simulasi") +
+        " · " +
         (mode || ["View", "Findings", "Detail"][panel]) +
         " · " +
         (v ? v[0] + " " + v[1] : "—"),

@@ -1,0 +1,30 @@
+# Changelog
+
+Satu bagian per merge ke `main`, dengan tanggal dan poin singkat. Yang terbaru di atas.
+Selama situs belum memiliki tag rilis, ID commit menandai versi situs. Nomor versi Zweihander mengikuti rilis CLI.
+
+## Unreleased
+- Beranda dan dokumentasi kini menyertakan pratinjau tautan untuk WhatsApp dan media sosial dalam bahasa Inggris dan Indonesia.
+- Beranda memperjelas cakupan audit Code, Coding Agents, dan server Linux serta menjelaskan bahwa audit berjalan tanpa unggahan dan tanpa lalu lintas jaringan secara default.
+- Simulasi TUI, dokumentasi, tautan unduhan, dan perintah instalasi menggunakan satu versi rilis Zweihander yang diverifikasi melalui GitHub.
+
+## b99b299
+2026-12-19
+- Konfigurasi Wrangler mengarahkan deployment situs statis ke Worker zweihander.
+
+## 3f82fd7
+2026-12-19
+- Pembuka: Soul Manifestation menggantikan Guardian dan Exposure Map. Partikel abu membentuk pedang di bawah sorot cahaya, lalu pedang menancap dan pelindung gagangnya menyala merah
+- Transisi: cahaya mengalir dari kedua ujung pelindung gagang ke bilah. Warna perak kembali mengikuti titik merah, dan arah ekor cahaya berbalik saat pengguna menggulir kembali
+- Fractured Stone dan Ashen Trail: retakan tanah menyala saat cahaya mencapai ujung pedang. Jejak bara mengikuti titik merah hingga bagian instalasi
+
+## 1792238
+2026-12-19
+- Situs SvelteKit dalam bahasa Inggris dan Indonesia dengan tur lima bagian dan dokumentasi
+- Tampilan: animasi Guardian, segel Mandorla, dan simpul Exposure Map yang merespons gerakan kursor
+- Simulasi TUI: contoh Finding untuk Code dan Host, pencarian, filter, navigasi papan ketik, dan kontrol sentuh. Bagian Exposure mengikuti Finding yang dipilih
+- Instalasi: tautan ke rilis Linux, perintah Cargo yang bisa disalin, dan tautan ke pemindai di browser
+
+## 0b3fc28
+2026-12-18
+- Inisialisasi repositori `zweihander-web` dan README

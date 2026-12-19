@@ -8,9 +8,11 @@
   import { createMotion } from "./motion.js";
   import {
     translate,
+    overviewCopy,
     type Locale,
     type Finding,
     scanner,
+    productTag,
     release,
     install,
   } from "./site";
@@ -183,12 +185,7 @@
                 "Offline.",
               )}
             </h1>
-            <p>
-              {t(
-                "Find exposed keys and risky settings in your code, developer tools and Linux servers.",
-                "Temukan kunci yang terekspos dan konfigurasi berisiko di kode, alat pengembangan, dan server Linux Anda.",
-              )}
-            </p>
+            <p>{overviewCopy(lang)}</p>
             <a class="action" href="#areas">
               {t("Explore the audit", "Jelajahi audit")} <span>↓</span>
             </a>
@@ -278,7 +275,12 @@
                 "Instalasi",
               )}
             </h3>
-            <a href={release}>{t("Linux binaries", "Unduh untuk Linux")} ↗</a>
+            <a href={release}>
+              Zweihander {productTag} · {t(
+                "Linux binaries",
+                "Unduh untuk Linux",
+              )} ↗
+            </a>
             <p>
               {t(
                 "macOS or source build with Cargo",

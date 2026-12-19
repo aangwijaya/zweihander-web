@@ -1,7 +1,14 @@
 <script lang="ts">
   import Header from "./Header.svelte";
   import Command from "./Command.svelte";
-  import { translate, type Locale, scanner, release, install } from "./site";
+  import {
+    translate,
+    type Locale,
+    scanner,
+    productTag,
+    release,
+    install,
+  } from "./site";
   let { lang }: { lang: Locale } = $props();
   const t = $derived(translate(lang));
   const home = $derived(t("/", "/id"));
@@ -32,7 +39,9 @@
               "Zweihander adalah auditor keamanan baca-saja untuk developer. Di Linux, unduh arsip x86_64 atau aarch64. Cocokkan arsip dengan SHA256SUMS, ekstrak, lalu letakkan zwei di PATH.",
             )}
           </p>
-          <a href={release}>{t("Linux releases", "Rilis Linux")} ↗</a>
+          <a href={release}>
+            Zweihander {productTag} · {t("Linux binaries", "Unduh untuk Linux")} ↗
+          </a>
           <p>
             {t(
               "On macOS or to build from source, install with Cargo.",

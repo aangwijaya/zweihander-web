@@ -1,10 +1,13 @@
+import product from "./product.json";
+
 export type Locale = "en" | "id";
 export const translate = (lang: Locale) => (en: string, id: string) =>
   lang === "id" ? id : en;
 export const scanner = "https://aangwijaya.github.io/zweihander/";
-export const release = "https://github.com/aangwijaya/zweihander/releases";
-export const install =
-  "cargo install --locked --git https://github.com/aangwijaya/zweihander zwei-tui";
+export const productTag = product.tag;
+const repository = "https://github.com/aangwijaya/zweihander";
+export const release = `${repository}/releases/tag/${productTag}`;
+export const install = `cargo install --locked --git ${repository} --tag ${productTag} zwei-tui`;
 export type Finding = {
   name: string;
   location: string;
@@ -12,3 +15,9 @@ export type Finding = {
   access: string;
   index: number;
 };
+
+export const overviewCopy = (lang: Locale) =>
+  translate(lang)(
+    "Find leaked secrets and risky settings in your code, Coding Agents, and Linux servers. No uploads. Zero network traffic by default.",
+    "Temukan secret yang bocor dan konfigurasi berisiko pada kode, Coding Agent, dan server Linux Anda. Tanpa unggahan. Secara default, audit berjalan tanpa akses jaringan.",
+  );
