@@ -255,6 +255,7 @@ p {
   height: 100%;
   pointer-events: none;
 }
+.ash-trail,
 .die {
   position: absolute;
   inset: 0;
@@ -265,129 +266,18 @@ p {
   opacity: 0;
   overflow: visible;
 }
+.ash-trail {
+  opacity: 1;
+}
 .die path,
 .die circle {
   vector-effect: non-scaling-stroke;
 }
-.die .mark path,
-.die .route {
+.die .mark path {
   vector-effect: none;
 }
 .die .glint {
   fill: var(--red);
-}
-.branches {
-  --trace-time: 480ms;
-}
-.die .node-route {
-  vector-effect: none;
-  stroke: var(--red);
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-  opacity: 0;
-}
-.die .node-route.lit {
-  stroke-dashoffset: 0;
-  opacity: 0.88;
-}
-.die .branches circle.lit:not(.arrival) {
-  stroke: var(--red);
-  fill: #590012;
-}
-.branches:has(.lit) .signal {
-  stroke-opacity: 0.15;
-}
-.branches .arrival {
-  fill: var(--red);
-  stroke: var(--red);
-  opacity: 0;
-}
-.branches .arrival.lit {
-  opacity: 0.85;
-}
-.die .signal {
-  opacity: 0;
-  vector-effect: none;
-  stroke-dasharray: 13 110;
-  stroke-linecap: round;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .die .node-route {
-    transition:
-      opacity 260ms ease-out,
-      stroke-dashoffset 0s 260ms;
-  }
-  .die .node-route.lit {
-    transition:
-      opacity 100ms,
-      stroke-dashoffset var(--trace-time) cubic-bezier(0.32, 0.05, 0.24, 1);
-  }
-  .branches .arrival {
-    transition: opacity 260ms ease-out;
-  }
-  .branches .arrival.lit {
-    transition-delay: var(--trace-time);
-    animation: arrival-pulse 1.8s ease-in-out var(--trace-time) infinite;
-  }
-  .branches .arrival.lit.direct {
-    transition-delay: 0s;
-    animation-delay: 0s;
-  }
-  .branches circle {
-    transition:
-      stroke 180ms,
-      fill 180ms;
-  }
-  .branches .signal {
-    transition: stroke-opacity 200ms;
-  }
-  .tour-panels:has(> #overview.active) + .die .signal {
-    animation: inbound 15.6s linear infinite;
-  }
-  .tour-panels:has(> #overview.active) + .die .receiver:not(.lit) {
-    animation: receive 15.6s ease-out infinite;
-  }
-}
-@keyframes arrival-pulse {
-  0%,
-  100% {
-    stroke-width: 1px;
-    fill-opacity: 0.4;
-  }
-  50% {
-    stroke-width: 2.5px;
-    fill-opacity: 1;
-  }
-}
-@keyframes inbound {
-  0% {
-    stroke-dashoffset: -100;
-    opacity: 0;
-  }
-  2.5%,
-  9.5% {
-    opacity: 0.88;
-  }
-  11.5%,
-  100% {
-    stroke-dashoffset: 13;
-    opacity: 0;
-  }
-}
-@keyframes receive {
-  0%,
-  9.5%,
-  16%,
-  100% {
-    fill: black;
-    stroke: #aaa;
-  }
-  11% {
-    fill: #eee;
-    stroke: white;
-  }
-}
-.die :is(.rails, .route, .glint) {
   opacity: 0;
 }
 .areas {

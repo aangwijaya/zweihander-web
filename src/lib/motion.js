@@ -1,4 +1,5 @@
-import { silverReforge } from "./silver-reforge.js";
+import { createAshTrail } from "./ash-trail.js";
+import { soulManifestation } from "./soul-manifestation.js";
 
 export const tourDuration = { overview: 1580, section: 880, exposure: 1000 };
 
@@ -102,16 +103,38 @@ function panelContinuation(state, returning, forward, duration) {
   });
 }
 
-const shieldMerge = 0.47;
+const emberHandoff = 0.47;
 
-// The parent camera already zooms toward the sword. Add depth only to
-// the seal and finish fading before the shield hands off to the marker.
-export function sealPhase(t) {
-  const turn = smooth(t / 0.38);
+// Follow the bevel to the fuller, then meet the route at the stone.
+export function emberPosition(t, side) {
+  const d = 1 - smooth(t / 0.18);
+  const bend = Math.max(0, (d - 0.65) / 0.35);
   return {
-    angle: 68 * turn,
-    scale: 1.65 ** turn,
-    opacity: 1 - smooth((t - 0.12) / 0.26),
+    x: 32 + side * (Math.min(1, d / 0.65) * 7.15 + 2.65 * bend),
+    y: 26.5 + 2.9 * bend + 65.5 * smooth((t - 0.18) / 0.245),
+  };
+}
+
+// Cover the entire bevel at rest. The remaining copper ends at the two sparks.
+export function guardWidth(t) {
+  return emberPosition(t, 1).x - 32 + 1.5 * (1 - smooth(t / 0.03));
+}
+
+// The gradient extends toward negative Y. Limit it to the distance travelled
+// since leaving the guard, the stone, or the last reversal.
+export function bladeTail(t, zoom, forward, start = forward ? 0 : 1) {
+  const distance = emberPosition(t, 1).y - emberPosition(start, 1).y;
+  const limit = 100 / zoom;
+  return forward
+    ? Math.min(limit, Math.max(0, distance))
+    : Math.max(-limit, Math.min(0, distance));
+}
+
+// Heat spreads through the stone as the embers reach the floor.
+export function fracturePhase(t) {
+  return {
+    spread: smooth((t - 0.395) / 0.098),
+    opacity: smooth((t - 0.39) / 0.04) * (1 - smooth((t - 0.47) / 0.086)),
   };
 }
 
@@ -165,15 +188,13 @@ export function scrollTarget(active, delta, trip) {
   return active + delta;
 }
 
-// All map coordinates are local to the sword. The camera follows the same path as the point.
+// The sword moves in local coordinates. The glint and its trail use screen coordinates.
 export function createMotion(main, panels) {
-  const q = (s) => main.querySelector(s),
-    all = (s) => [...main.querySelectorAll(s)];
+  const q = (s) => main.querySelector(s);
+  const trail = createAshTrail(q(".ash-trail"));
   const die = q(".die"),
     world = q(".world"),
-    route = q(".route"),
     dot = q(".glint"),
-    rails = q(".rails"),
     socket = q(".socket"),
     mark = q(".mark");
   function svgElement(parent, type, attrs) {
@@ -183,139 +204,60 @@ export function createMotion(main, panels) {
     return el;
   }
 
-  const nodes = [],
-    branches = q(".branches"),
-    seal = q(".seal");
-  const part = (g, d, stroke = "#777", fill = "none", w = 1) =>
-    svgElement(g, "path", {
+  // Batch the stone in a handful of paths so zooming never rebuilds individual grains.
+  const ground = q(".sanctuary"),
+    chips = q(".chips");
+  let seed = 219;
+  const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const grains = Array(16).fill("");
+  const grit = q(".grit");
+  for (let i = 0; i < 1250; i++) {
+    const x = (random() - 0.5) * 270,
+      y = (random() - 0.38) * 34;
+    const r = random(),
+      size = random();
+    const alpha = (1 - (x / 138) ** 2 - (y / 19) ** 2) * (0.1 + 0.5 * size);
+    if (alpha > 0) {
+      const bucket = Math.floor((8 * alpha) / 0.6) + (r > 0.56 ? 8 : 0);
+      grains[bucket] +=
+        `M${x.toFixed(1)} ${y.toFixed(1)}h${(0.25 + size * size * 3).toFixed(1)}v${(0.27 + 0.52 * r).toFixed(1)}H${x.toFixed(1)}Z`;
+    }
+    if (i < 14)
+      svgElement(chips, "path", {
+        d: `M${r * 19 - 10} 1l1 ${-1 - 2 * size}L${r * 19 - 6} 1Z`,
+        fill: i % 3 ? "#242b2e" : "#71797c",
+      });
+  }
+  grains.forEach((d, i) =>
+    svgElement(grit, "path", {
       d,
-      stroke,
-      fill,
-      "stroke-width": w,
-      "stroke-linejoin": "round",
-    });
-  const pin = (g, x, y, r = 3, c = "#aaa") =>
-    svgElement(g, "circle", { cx: x, cy: y, r, fill: "#000", stroke: c });
+      fill: i < 8 ? "#030509" : "#d5e4ea",
+      opacity: ((i % 8) + 0.5) * 0.075,
+    }),
+  );
+  let cracks = "";
+  for (let i = 0; i < 7; i++) {
+    const a = i * 2.4;
+    cracks += "M0 0";
+    for (let j = 1; j <= 6; j++) {
+      const x = Math.cos(a) * j * 8 + Math.sin(j * 6.7 + i) * 3;
+      const y = Math.sin(a) * j * 1.4 + Math.cos(j * 4 + i) * 0.85;
+      cracks += `L${x} ${y}`;
+    }
+  }
+  q(".cracks").setAttribute("d", cracks);
 
-  // Each half of the mandorla is an elliptical arc. Rotate the entire
-  // construction by 180 degrees for the opposite half, including hit points.
-  function lens(width, height, sign) {
-    const rx = (width * 1.2) / (1.2 - Math.sqrt(0.44));
-    return `M0 ${sign * height}A${rx} ${height * 1.2} 0 0 ${sign < 0 ? 1 : 0} ${width} 0`;
-  }
-  function arc(r, degrees) {
-    const angle = (degrees * Math.PI) / 180;
-    const x = r * Math.cos(angle),
-      y = r * Math.sin(angle);
-    return { x, y, d: `M${x} ${-y}A${r} ${r} 0 0 1 ${x} ${y}` };
-  }
-  for (const side of [1, -1]) {
-    const half = svgElement(seal, "g", { transform: `scale(${side})` });
-    const outer = arc(116, 66);
-    const lines = svgElement(half, "g", {});
-    const highlights = svgElement(half, "g", {});
-    const pins = svgElement(half, "g", {});
-    const draw = (d, color = "#848990") => part(lines, d, color, "none", 0.87);
-    function junction(x, y, r, d, target) {
-      const circle = pin(pins, x, y, r, "#b4bac1");
-      const line = d ? part(highlights, d) : undefined;
-      line?.setAttribute("class", "node-route");
-      line?.setAttribute("pathLength", "1");
-      const arrival =
-        target ??
-        svgElement(pins, "circle", { class: "arrival", cx: x, cy: y, r });
-      nodes.push({ x: x * side, y: y * side, circle, line, arrival });
-      return { circle, arrival };
-    }
-    function pulse(d, { circle: receiver }, delay) {
-      const signal = part(lines, d, "#eee", "none", 0.95);
-      signal.setAttribute("class", "signal");
-      signal.setAttribute("pathLength", "100");
-      receiver.setAttribute("class", "receiver");
-      signal.style.animationDelay = receiver.style.animationDelay = delay + "s";
-    }
-    draw(outer.d, "#666b70");
-    draw(arc(121, 31).d, "#404449");
-    draw("M0 127V72", "#70767e");
-    draw("M116 0H48");
-    const middle = junction(48, 0, 1.8);
-    const inner = middle.arrival;
-    junction(116, 0, 3.2, "M116 0H48", inner);
-    const shoulder = junction(64, 0, 2.6, "M64 0H48", inner);
-    const corner = svgElement(pins, "circle", {
-      class: "arrival",
-      cx: 64,
-      cy: 0,
-      r: 2.6,
-    });
-    const end = junction(0, 72, 1.8);
-    junction(0, 99, 2.1, "M0 99V72", end.arrival);
-    junction(0, 127, 3.5, lens(64, 127, 1), corner);
-    for (const sign of [-1, 1]) {
-      draw(lens(64, 127, sign));
-      draw(lens(48, 99, sign), "#555a61");
-      const y = outer.y * sign;
-      const link = `M${outer.x} ${y}Q85 ${y * 0.59} 64 0`;
-      draw(link);
-      junction(outer.x, y, 1.9, link, corner);
-    }
-    const delay = side > 0 ? 0 : -2.6;
-    pulse("M48 0H116", middle, delay);
-    pulse("M0 72V99", end, delay - 5.2);
-    pulse(
-      `M64 0Q85 ${outer.y * 0.59} ${outer.x} ${outer.y}`,
-      shoulder,
-      delay - 10.4,
-    );
-  }
+  const litCracks = q(".lit-cracks");
+  for (const d of cracks.split("M").slice(1))
+    svgElement(litCracks, "path", { d: "M" + d, pathLength: 1 });
 
-  const shield = all(".shield path"),
-    steel = q(".mark>g:last-child"),
-    energy = q(".energy");
-  const streams = shield.map((side) => {
-    const len = side.getTotalLength();
-    side.style.strokeDasharray = len + " " + len;
-    const sparks = [];
-    for (let j = 0; j < 19; j++) {
-      const bead = document.createElementNS(
-        "http://www.w3.org/2000/svg",
-        "circle",
-      );
-      bead.setAttribute("r", "1");
-      bead.setAttribute("opacity", "0");
-      bead.setAttribute("fill", "#e4002b");
-      energy.append(bead);
-      sparks.push(bead);
-    }
-    // Avoid querying SVG geometry thousands of times on the first wheel event.
-    const points = Array.from({ length: 257 }, (_, i) =>
-      side.getPointAtLength((len * i) / 256),
-    );
-    return { side, len, sparks, points };
-  });
+  const steel = q(".steel");
+  const sparks = [-1, 1].map(() =>
+    Array.from({ length: 19 }, () =>
+      svgElement(q(".energy"), "circle", { r: 1, opacity: 0 }),
+    ),
+  );
 
-  // Each horizontal endpoint marks a tour section.
-  const length = route.getTotalLength(),
-    stops = [0];
-  const probe = svgElement(rails, "path", { visibility: "hidden" });
-  const segments = route.getAttribute("d").split(/(?<=H120|H230|H335)/);
-  for (let i = 0; i < 4; i++) {
-    probe.setAttribute("d", segments.slice(0, i + 1).join(""));
-    stops.push(probe.getTotalLength() / length);
-    const { x, y } = route.getPointAtLength(stops.at(-1) * length);
-    const g = svgElement(rails, "g", {
-      transform: "translate(" + x + " " + y + ")",
-    });
-    part(g, "M0 0l-38 38h-40M0 0l26 26v35M0 0v-52", "#676767");
-    for (const [a, b] of [
-      [-78, 38],
-      [26, 61],
-      [0, -52],
-      [0, 0],
-    ])
-      pin(g, a, b, 3);
-  }
-  probe.remove();
   function geometry() {
     const w = main.clientWidth,
       h = main.clientHeight;
@@ -344,50 +286,12 @@ export function createMotion(main, panels) {
   let running = [];
   let trip;
   let intro;
-  let lit;
-  function highlight(next) {
-    if (lit === next) return;
-    lit?.line?.classList.remove("lit");
-    lit?.circle.classList.remove("lit");
-    lit?.arrival.classList.remove("lit", "direct");
-    lit = next;
-    lit?.line?.classList.add("lit");
-    lit?.circle.classList.add("lit");
-    lit?.arrival.classList.add("lit");
-    if (lit && !lit.line) lit.arrival.classList.add("direct");
-  }
-  const clearHighlight = () => highlight();
-  function approach(event) {
-    if (intro || trip || !panels[0].classList.contains("active")) return;
-    if (event.pointerType !== "mouse") return clearHighlight();
-    // One shared transform includes both the responsive scale and parallax.
-    const matrix = seal.getScreenCTM();
-    const scale = matrix && Math.hypot(matrix.a, matrix.b);
-    if (!scale) return clearHighlight();
-    const point = new DOMPoint(event.clientX, event.clientY).matrixTransform(
-      matrix.inverse(),
-    );
-    let nearest;
-    let distance = (lit ? 28 : 22) / scale;
-    for (const node of nodes) {
-      const d = Math.hypot(node.x - point.x, node.y - point.y);
-      if (d < distance && (node === lit || d * scale < 22)) {
-        nearest = node;
-        distance = d;
-      }
-    }
-    highlight(nearest);
-  }
-  window.addEventListener("pointermove", approach, { passive: true });
-  window.addEventListener("blur", clearHighlight);
-  document.documentElement.addEventListener("pointerleave", clearHighlight);
-  const swordDepth = q(".sword-depth"),
-    networkDepth = q(".network-depth");
+  const swordDepth = q(".sword-depth");
   let previousX = 0,
     previousY = 0;
   function pan(x, y) {
     // Use the camera clock so reversing the zoom restores parallax smoothly.
-    // The shield and sparks recenter together before the glint takes over.
+    // The blade and sparks recenter together before the glint takes over.
     const progress = trip
       ? trip.first
         ? running[0].effect.getComputedTiming().progress
@@ -402,10 +306,6 @@ export function createMotion(main, panels) {
     previousX = dx;
     previousY = dy;
     swordDepth.setAttribute("transform", `translate(${dx} ${dy})`);
-    networkDepth.setAttribute(
-      "transform",
-      `translate(${dx * 0.48} ${dy * 0.48})`,
-    );
   }
   function moving() {
     return !!trip && running[0].playState !== "finished";
@@ -464,27 +364,10 @@ export function createMotion(main, panels) {
           opacity: Number(style.opacity),
         });
     }
-    const cameraMatrix = new DOMMatrix(getComputedStyle(world).transform);
-    return {
-      panelsInView,
-      cameraMatrix,
-      speedX: velocity(trip.camera, (key) => new DOMMatrix(key.transform).e),
-      speedY: velocity(trip.camera, (key) => new DOMMatrix(key.transform).f),
-      speedZoom: velocity(trip.camera, (key) => new DOMMatrix(key.transform).a),
-      speedTravel: velocity(
-        trip.trail,
-        (key) => -parseFloat(key.strokeDashoffset) / length,
-      ),
-      point: { x: matrix.e, y: matrix.f },
-      travel: 1 - parseFloat(getComputedStyle(route).strokeDashoffset) / length,
-      mapOpacity: Number(getComputedStyle(q(".scenery")).opacity),
-      routeOpacity: Number(getComputedStyle(route).opacity),
-      railsOpacity: Number(getComputedStyle(rails).opacity),
-    };
+    return { panelsInView, point: { x: matrix.e, y: matrix.f } };
   }
 
   function align() {
-    clearHighlight();
     const { x, y, s } = geometry();
     world.style.transform = camera(x, y, s);
   }
@@ -493,43 +376,43 @@ export function createMotion(main, panels) {
   panels[0].addEventListener("scroll", align);
   function transition(start, n) {
     intro?.(true);
-    clearHighlight();
     die.style.opacity = n === 0 ? 1 : 0;
     const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (!reduced && reversing(start, n)) {
-      // Keep the same keyframes and playhead, including the shield particles.
+      // Keep the same keyframes and playhead, including the blade particles.
       [trip.from, trip.to] = [trip.to, trip.from];
       // reverse() at time zero would seek to the opposite endpoint.
       if (running[0].currentTime === 0 && running[0].playbackRate > 0) {
         stop();
         return;
       }
+      trip.turnTail?.(n !== 0, running[0].effect.getComputedTiming().progress);
       for (const animation of running) animation.reverse();
       return;
     }
-    // While the two sides of the shield are still merging, keep the
+    // While the sparks are moving along the blade, keep the
     // original sword timeline. All destinations share that opening.
     const interrupted = !reduced && moving();
     const progress = interrupted
       ? running[0].effect.getComputedTiming().progress
       : 0;
-    const onShield = interrupted && trip.first && progress < shieldMerge;
-    const shieldRate = onShield ? Math.abs(running[0].playbackRate) : 1;
-    const live = interrupted && !onShield ? capture() : null;
+    const onBlade = interrupted && trip.first && progress < emberHandoff;
+    const bladeRate = onBlade ? Math.abs(running[0].playbackRate) : 1;
+    const live = interrupted && !onBlade ? capture() : null;
     const origin = start;
-    if (onShield && n !== 0) start = 0;
+    if (onBlade && n !== 0) start = 0;
     stop();
+    if (!interrupted) trail.clear();
     // Measure once before animating either panel. The socket is inside
     // Overview, so its bounding box would otherwise include the reverse zoom.
     const { w, h, x, y, s } = geometry();
     world.style.transform = camera(x, y, s);
     if (start === n && n === 0) {
-      intro = silverReforge({
+      intro = soulManifestation({
         socket,
         steel,
-        streams,
-        branches,
-        aperture: q("#reforge-aperture circle"),
+        ground,
+        chips,
         reduced: matchMedia("(prefers-reduced-motion: reduce)"),
         offset: () => ({ x: previousX, y: previousY }),
         done: () => {
@@ -539,7 +422,7 @@ export function createMotion(main, panels) {
     }
     if (start === n || reduced) return;
     const forward = n > start;
-    // Leaving an unfinished return to Overview after the shield has
+    // Leaving an unfinished return to Overview after the blade has
     // dissolved starts from the moving dot, not from a second sword.
     const first = n === 0 || (start === 0 && !live);
     trip = {
@@ -585,7 +468,7 @@ export function createMotion(main, panels) {
       running.push(a);
       return a;
     }
-    const rate = live ? 1.25 : shieldRate;
+    const rate = live ? 1.25 : bladeRate;
     const realDuration = duration / rate;
     const outgoing = exitFrames(duration, !forward);
     const incoming = farFrames(duration, forward || !!line);
@@ -626,212 +509,136 @@ export function createMotion(main, panels) {
         { offset: 0.98, opacity: 0 },
         { opacity: 1 },
       ]);
-    const sourceTravel = live?.travel ?? stops[start];
-    const minTravel = forward ? sourceTravel : stops[n];
-    const maxTravel = forward ? stops[n] : sourceTravel;
-    const frames = [],
+    const cameraKeys = [],
       dots = [],
-      strokes = [];
-    // Retarget the camera without replaying the initial zoom. Finish the
-    // approach to the sword before its original shield sequence takes over.
+      positions = [];
     const baseZoom = Math.max(w, h) / 173;
-    const travelMs = realDuration * (first ? 1 - shieldMerge : 1);
-    const cameraKeys = [];
-
     for (let i = 0; i <= 120; i++) {
       const t = i / 120,
         enter = first ? smooth(t / 0.365) : 1;
-      const r = smooth((t - (first ? 0.485 : 0)) / (first ? 0.25 : 0.58));
-      const ms = (forward ? t : 1 - t) * realDuration;
-      const travel = live
-        ? continueMotion(
-            sourceTravel,
-            stops[n],
-            live.speedTravel,
-            ms,
-            travelMs * 0.92,
-          )
-        : minTravel + r * (maxTravel - minTravel);
-      const p = route.getPointAtLength(travel * length);
-      const dive = smooth((t - (first ? 0.655 : 0.44)) / 0.24);
-      // Interpolate zoom in log space so the same change in perceived
-      // size takes the same time at both ends of the path.
-      const target = baseZoom * (1.18 + r * 0.07 + dive * 3);
-      const zoom = s > 0 ? s * (target / s) ** enter : target;
-      const blend = live ? smooth((forward ? t : 1 - t) / 0.32) : 1;
-      const k =
-        live && (!first || t >= shieldMerge)
-          ? Math.exp(
-              continueMotion(
-                Math.log(live.cameraMatrix.a),
-                Math.log(baseZoom * (forward ? 4.25 : 1.18)),
-                live.speedZoom / live.cameraMatrix.a,
-                ms,
-                travelMs * 0.89,
-              ),
-            )
-          : zoom;
+      const k = s > 0 ? s * ((baseZoom * 1.18) / s) ** enter : baseZoom * 1.18;
       const elapsed = first
-        ? Math.max(0, (t - shieldMerge) / (1 - shieldMerge))
+        ? Math.max(0, (t - emberHandoff) / (1 - emberHandoff))
         : t;
       const point = line
         ? dividerPosition(t, departure, line, scaleAt(t), !!live)
         : markerPosition(elapsed, departure, far, !!live, forward);
       const u = x + (point.x - x) * enter,
         v = y + (point.y - y) * enter;
-      const px = 32 + (p.x - 32) * enter,
-        py =
-          32 +
-          (p.y - 32) * enter -
-          (first ? enter * 31 * (1 - smooth((t - 0.27) / 0.21)) : 0);
-      cameraKeys.push({ t, ms, k, left: u - px * k, top: v - py * k });
-      dots.push({
-        offset: t,
-        opacity: first ? smooth((t - 0.425) / 0.045) : 1,
-        transform: `translate(${u + k * (p.x - px)}px,${v + k * (p.y - py)}px)`,
-      });
-      strokes.push({
-        offset: t,
-        strokeDashoffset: String((1 - travel) * length),
-        strokeWidth: String(1.25 / k),
-        opacity:
-          (first ? smooth((t - 0.475) / 0.035) : 1) * blend +
-          (live?.routeOpacity ?? 0) * (1 - blend),
-      });
-    }
-
-    route.style.strokeDasharray = length + " " + length;
-    // Match the rendered translation and its velocity for the first
-    // frames, even when the new destination lies on another branch.
-    const [a, b] = forward
-      ? cameraKeys
-      : [cameraKeys.at(-1), cameraKeys.at(-2)];
-    for (const key of cameraKeys) {
-      let { left, top } = key;
-      if (live && key.ms < 110) {
-        const weight = (1 - key.ms / 110) ** 2;
-        const dx = (b.left - a.left) / b.ms;
-        const dy = (b.top - a.top) / b.ms;
-        left +=
-          weight * (live.cameraMatrix.e - a.left + (live.speedX - dx) * key.ms);
-        top +=
-          weight * (live.cameraMatrix.f - a.top + (live.speedY - dy) * key.ms);
+      // By the handoff the camera has centred the stone on the marker.
+      if (first) {
+        const py = 32 + (emberPosition(t, 1).y - 32) * enter;
+        cameraKeys.push({
+          t,
+          k,
+          offset: t,
+          transform: camera(u, v, k, 32, py),
+        });
       }
-      frames.push({ offset: key.t, transform: camera(left, top, key.k, 0, 0) });
+      const opacity = first ? smooth((t - 0.425) / 0.045) : 1;
+      positions.push({ x: u, y: v, opacity });
+      dots.push({ offset: t, opacity, transform: `translate(${u}px,${v}px)` });
     }
-    trip.camera = animate(world, frames);
-    animate(dot, dots);
-    trip.trail = animate(route, strokes);
-    // Share the camera playhead on reversal, keeping idle rotation on the inner group.
-    animate(
-      q(".seal-zoom"),
-      first
-        ? cameraKeys.map(({ t }) => {
-            const { angle, scale, opacity } = sealPhase(t);
-            return {
-              offset: t,
-              transform: `rotate(${angle}deg) scale(${scale})`,
-              opacity,
-            };
-          })
-        : [{ opacity: 0 }, { opacity: 0 }],
-    );
-    animate(mark, [{ opacity: first ? 1 : 0 }, { opacity: first ? 1 : 0 }]);
+    if (first)
+      animate(
+        world,
+        cameraKeys.map(({ offset, transform }) => ({ offset, transform })),
+      );
+    const marker = animate(dot, dots);
+    if (!first) animate(mark, [{ opacity: 0 }, { opacity: 0 }]);
     if (first) {
-      // The moving gradient follows the original shield strokes, then merges at the blade tip.
-      const palette = ["#640015", "#ac0021", "#e4002b", "#ff5265", "#ffb7bc"];
+      animate(
+        litCracks,
+        cameraKeys.map(({ t }) => {
+          const { spread, opacity } = fracturePhase(t);
+          return { offset: t, opacity, strokeDashoffset: String(1 - spread) };
+        }),
+      );
+      animate(
+        q("#guard-heat rect"),
+        cameraKeys.map(({ t }) => ({
+          offset: t,
+          transform: `translateX(32px) scaleX(${guardWidth(t) / 11.3})`,
+        })),
+      );
       animate(steel, [
         { opacity: 1 },
-        { offset: 0.26, opacity: 1 },
-        { offset: 0.38, opacity: 0.14 },
-        { offset: 0.45, opacity: 0 },
+        { offset: 0.35, opacity: 1 },
+        { offset: 0.47, opacity: 0 },
         { opacity: 0 },
       ]);
-      for (const { side, len, sparks, points } of streams) {
-        const at = (v) => {
-          const index = v * (points.length - 1);
-          const a = points[Math.floor(index)],
-            b = points[Math.ceil(index)];
-          const f = index % 1;
-          return [a.x + (b.x - a.x) * f, a.y + (b.y - a.y) * f];
-        };
-        const sideKeys = [],
-          beads = sparks.map(() => []);
-        for (let f = 0; f <= 100; f++) {
-          const t = f / 100;
-          const progress = smooth((t - 0.075) / 0.212),
-            gather = smooth((t - 0.28) / 0.116);
-          const erase = smooth((t - 0.1) / 0.226);
-          sideKeys.push({
+      animate(mark, [
+        { opacity: 1 },
+        { offset: 0.41, opacity: 1 },
+        { offset: 0.56, opacity: 0 },
+        { opacity: 0 },
+      ]);
+      // A continuous gradient keeps the trail intact even when zoom separates the sparks.
+      const tailFrames = (down, start) =>
+        cameraKeys.map(({ t, k }) => {
+          const { y } = emberPosition(t, 1);
+          const length = bladeTail(t, k, down, start);
+          return {
             offset: t,
-            strokeDashoffset: String(-1 * len * erase),
-            stroke: `rgb(${228 - 138 * erase},0,${43 - 26 * erase})`,
-            opacity: 1 - smooth((t - 0.3) / 0.026),
-          });
-          for (let j = 0; j < sparks.length; j++) {
-            const lead = j / 18;
-            const a = Math.max(0, progress - (1 - lead) * 0.36 * (1 - gather));
-            let [bx, by] = at(a);
-            {
-              bx += (32 - bx) * smooth((t - 0.31) / 0.125);
-              by += (70 - by) * smooth((t - 0.29) / 0.16);
-            }
-            const mix = smooth((t - 0.275) / 0.15);
-            const radius =
-              (0.73 + 0.62 * lead) * (1 - mix) +
-              (0.6 + 0.3 * Math.sin(mix * Math.PI)) * mix;
-            const fade =
-              smooth((t - 0.07) / 0.048) * (1 - smooth((t - 0.425) / 0.045));
-            const intensity = Math.max(
-              0,
-              Math.min(4, Math.round(lead * 4 * (1 - mix) + 2 * mix)),
-            );
-            beads[j].push({
-              offset: t,
-              opacity: fade * (0.28 + 0.72 * lead),
-              fill: palette[intensity],
-              transform:
-                "translate(" + bx + "px," + by + "px) scale(" + radius + ")",
-            });
-          }
-        }
-        animate(side, sideKeys);
-        sparks.forEach((el, i) => animate(el, beads[i]));
+            opacity:
+              smooth((t - 0.18) / 0.024) * (1 - smooth((t - 0.395) / 0.075)),
+            transform: `translate(32px,${y}px) scale(${0.55 + 1.9 / k},${length})`,
+          };
+        });
+      const tail = animate(q(".blade-trace"), tailFrames(forward));
+      trip.turnTail = (down, start) =>
+        tail.effect.setKeyframes(tailFrames(down, start));
+      animate(
+        q(".ember-halo"),
+        cameraKeys.map(({ t, k }) => ({
+          offset: t,
+          opacity:
+            smooth((t - 0.155) / 0.025) * (1 - smooth((t - 0.425) / 0.045)),
+          transform: `translate(32px,${emberPosition(t, 1).y}px) scale(${16 / k})`,
+        })),
+      );
+      for (const [i, stream] of sparks.entries()) {
+        stream.forEach((el, j) => {
+          const lead = j / (stream.length - 1);
+          animate(
+            el,
+            cameraKeys.map(({ t, k }) => {
+              const { x, y } = emberPosition(
+                t - (1 - lead) * (0.016 + 0.076 * smooth((t - 0.18) / 0.09)),
+                i ? 1 : -1,
+              );
+              const merge = smooth((t - 0.165) / 0.035);
+              const fade =
+                smooth(t / 0.048) * (1 - smooth((t - 0.425) / 0.045));
+              const alpha = i && j === stream.length - 1 ? 1 : 1 - merge;
+              const radius = (1.25 + lead * 0.95 + merge * 1.4) / k;
+              return {
+                offset: t,
+                opacity: alpha * fade * lead ** 2,
+                fill:
+                  lead > 0.96 && t < 0.38
+                    ? "#ffae79"
+                    : lead > 0.75 && t < 0.4
+                      ? "#ff4832"
+                      : "#e4002b",
+                transform: `translate(${x}px,${y}px) scale(${radius})`,
+              };
+            }),
+          );
+        });
       }
     }
-    animate(rails, [
-      { opacity: forward && live ? live.railsOpacity : first ? 0 : 1 },
-      { offset: 0.435, opacity: first ? 0 : 1 },
-      { offset: 0.555, opacity: 1 },
-      { opacity: !forward && live ? live.railsOpacity : 1 },
-    ]);
-    // On the way back the far panel recedes sooner. Bring the map into
-    // view as that panel fades, without leaving a black frame between them.
-    const mapFade =
-      forward || line
-        ? first
-          ? [0.675, 0.77]
-          : [0.49, 0.65]
-        : first
-          ? [0.81, 0.94]
-          : [0.68, 0.89];
     animate(die, [{ opacity: 1 }, { opacity: 1 }]);
-    animate(q(".scenery"), [
-      { opacity: forward && live ? live.mapOpacity : first ? 1 : 0 },
-      { offset: forward ? 0.21 : 0.31, opacity: 1 },
-      { offset: mapFade[0], opacity: 1 },
-      { offset: mapFade[1], opacity: !forward && live ? live.mapOpacity : 0 },
-      { opacity: !forward && live ? live.mapOpacity : 0 },
-    ]);
 
     if (interrupted) {
       for (const animation of running) {
-        if (onShield)
+        if (onBlade)
           animation.currentTime =
             (forward ? progress : 1 - progress) * duration;
         animation.playbackRate = rate;
       }
     }
+    trail.follow(marker, positions, w, h, first);
     const master = running[0];
     master.onfinish = () => {
       if (master === running[0] && master.playState === "finished") stop();
@@ -845,12 +652,7 @@ export function createMotion(main, panels) {
     target,
     destroy() {
       intro?.();
-      window.removeEventListener("pointermove", approach);
-      window.removeEventListener("blur", clearHighlight);
-      document.documentElement.removeEventListener(
-        "pointerleave",
-        clearHighlight,
-      );
+      trail.clear();
       stop();
       observer.disconnect();
       panels[0].removeEventListener("scroll", align);

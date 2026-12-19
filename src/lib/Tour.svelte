@@ -3,7 +3,7 @@
   import Header from "./Header.svelte";
   import Command from "./Command.svelte";
   import Terminal from "./Terminal.svelte";
-  import ExposureMap from "./ExposureMap.svelte";
+  import Sanctuary from "./Sanctuary.svelte";
   import Space from "#lib/Space.svelte";
   import { createMotion } from "./motion.js";
   import {
@@ -295,7 +295,7 @@
         </div>
       </section>
     </div>
-    <ExposureMap />
+    <Sanctuary />
   </main>
   <footer>
     <span aria-live="polite" id="counter">0{active + 1} / 05</span>
