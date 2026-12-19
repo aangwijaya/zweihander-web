@@ -2,39 +2,88 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { createHash } from "node:crypto";
-import { reforgePhase } from "./src/lib/silver-reforge.js";
+import { soulPhase } from "./src/lib/soul-manifestation.js";
 
-test("Silver Reforge lights the shield only after the small sword has formed", () => {
-  assert.deepEqual(reforgePhase(0.34), { blade: 0, shield: 0, network: 0 });
-  assert.deepEqual(reforgePhase(1), { blade: 1, shield: 1, network: 1 });
+test("Soul Manifestation forms silver before impact and heats the guard last", () => {
+  assert.equal(soulPhase(0).blade, 0);
+  assert.equal(soulPhase(0.54).blade, 1);
+  assert.ok(soulPhase(0.54).lift < -9);
+  assert.deepEqual(soulPhase(1), { blade: 1, guard: 1, contact: 1, lift: -0 });
   for (let i = 0; i <= 1000; i++) {
-    const { blade, shield } = reforgePhase(i / 1000);
-    if (shield > 0) assert.equal(blade, 1);
+    const { blade, guard, contact, lift } = soulPhase(i / 1000);
+    if (contact > 0) assert.ok(lift >= -9 && blade === 1);
+    if (guard > 0) assert.ok(contact === 1 && lift === 0);
   }
 });
 import {
+  guardWidth,
+  bladeTail,
   continueMotion,
   dividerPosition,
   exitFrames,
+  emberPosition,
   markerPosition,
-  sealPhase,
+  fracturePhase,
   tourDuration,
   scrollTarget,
 } from "./src/lib/motion.js";
 
-test("seal expands as one piece and clears before the marker handoff", () => {
-  let previous = sealPhase(0);
-  assert.deepEqual(previous, { angle: 0, scale: 1, opacity: 1 });
-  for (let i = 1; i <= 120; i++) {
-    const current = sealPhase(i / 120);
-    assert.ok(
-      current.angle >= previous.angle && current.scale >= previous.scale,
-    );
-    assert.ok(current.opacity <= previous.opacity);
-    previous = current;
+test("copper retreats to the spark positions, leaving silver on the descent", () => {
+  assert.ok(Math.abs(guardWidth(0) - 11.3) < 1e-6);
+  for (let i = 30; i <= 470; i++) {
+    const t = i / 1000;
+    assert.equal(guardWidth(t), emberPosition(t, 1).x - 32);
+    if (t >= 0.18) assert.equal(guardWidth(t), 0);
   }
-  assert.ok(sealPhase(0.19).angle > 0 && sealPhase(0.19).scale > 1);
-  assert.equal(sealPhase(0.425).opacity, 0);
+});
+test("blade tail trails the point and regrows after a mid-blade reversal", () => {
+  for (const zoom of [1, 4, 12]) {
+    for (let i = 180; i <= 425; i++) {
+      const t = i / 1000,
+        y = emberPosition(t, 1).y;
+      const down = bladeTail(t, zoom, true),
+        up = bladeTail(t, zoom, false);
+      assert.ok(down >= 0 && y - down >= 26.5 && down <= 100 / zoom);
+      assert.ok(up <= 0 && y - up <= 92 && -up <= 100 / zoom);
+    }
+    assert.equal(bladeTail(0.3, zoom, false, 0.3), 0);
+    assert.ok(bladeTail(0.29, zoom, false, 0.3) < 0);
+    assert.ok(bladeTail(0.31, zoom, true, 0.3) > 0);
+  }
+});
+
+test("embers meet at the guard and reach the route before the handoff", () => {
+  assert.deepEqual(emberPosition(0.18, -1), { x: 32, y: 26.5 });
+  assert.deepEqual(emberPosition(0.425, 1), { x: 32, y: 92 });
+  for (let i = 0; i <= 470; i++) {
+    const left = emberPosition(i / 1000, -1),
+      right = emberPosition(i / 1000, 1);
+    assert.equal(left.x + right.x, 64);
+    assert.equal(left.y, right.y);
+    if (i >= 180) assert.equal(left.x, 32);
+  }
+});
+
+import { sampleTrail } from "./src/lib/ash-trail.js";
+
+test("stone lights at impact and cools after the glint takes over", () => {
+  assert.equal(fracturePhase(0.38).opacity, 0);
+  assert.equal(fracturePhase(0.47).opacity, 1);
+  assert.equal(fracturePhase(0.51).spread, 1);
+  assert.equal(fracturePhase(0.56).opacity, 0);
+});
+test("ash tracks the glint at both endpoints, on reversal and after a redirect", () => {
+  const keys = [
+    { x: 100, y: 90, opacity: 1 },
+    { x: 120, y: 110, opacity: 1 },
+    { x: 300, y: 110, opacity: 1 },
+  ];
+  assert.deepEqual(sampleTrail(keys, 0), keys[0]);
+  assert.deepEqual(sampleTrail(keys, 1), keys[2]);
+  const live = sampleTrail(keys, 0.75);
+  assert.deepEqual(live, { x: 210, y: 110, opacity: 1 });
+  assert.deepEqual(sampleTrail(keys.toReversed(), 0.25), live);
+  assert.deepEqual(sampleTrail([live, keys[0]], 0), live);
 });
 
 const files = readdirSync("build");
@@ -103,7 +152,7 @@ test("both locales share the same sections and label Web as planned", () => {
       assert.ok(doc.includes("<code>" + cmd + "</code>"));
   }
 });
-test("reduced motion bypasses the camera and shield animations", () => {
+test("reduced motion bypasses the camera and guard animations", () => {
   assert.match(source("lib/motion.js"), /prefers-reduced-motion: reduce/);
   assert.doesNotMatch(source("app.css"), /animation:\s*trace/);
 });
