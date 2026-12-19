@@ -2,5 +2,7 @@
 /node_modules/
 /.svelte-kit/
 /build/
+/.cloudflare/
+/.wrangler/
 .env
 .env.*

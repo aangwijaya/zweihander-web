@@ -9,7 +9,8 @@
     "build": "vite build",
     "preview": "vite preview",
     "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
-    "test": "pnpm build && node --test test.mjs"
+    "test": "pnpm build && node --test test.mjs",
+    "deploy": "wrangler deploy"
   },
   "devDependencies": {
     "@sveltejs/adapter-static": "^4.0.1",
@@ -21,6 +22,7 @@
     "typescript": "^6.0.3",
     "vite": "^8.3.0",
     "prettier": "^3.8.3",
-    "prettier-plugin-svelte": "^4.1.0"
+    "prettier-plugin-svelte": "^4.1.0",
+    "wrangler": "^4.176.0"
   }
 }
