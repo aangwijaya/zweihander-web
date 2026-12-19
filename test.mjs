@@ -1,6 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync, readdirSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { localTag } from "./product-version.mjs";
+import product from "./src/lib/product.json" with { type: "json" };
 import { createHash } from "node:crypto";
 import { soulPhase } from "./src/lib/soul-manifestation.js";
 
@@ -87,7 +89,23 @@ test("ash tracks the glint at both endpoints, on reversal and after a redirect",
 });
 
 const files = readdirSync("build");
+const productRelease =
+  "https://github.com/aangwijaya/zweihander/releases/tag/" + product.tag;
+test(
+  "product tag matches the TUI when the sibling checkout is present",
+  {
+    skip: !existsSync("../zweihander/Cargo.toml"),
+  },
+  () => {
+    assert.equal(
+      product.tag,
+      localTag(),
+      "Check the product release and run pnpm sync:product",
+    );
+  },
+);
 const read = (name) => readFileSync("build/" + name, "utf8");
+const publicOrigin = "https://zweihander.wijayasakti.workers.dev";
 const html = files.filter((x) => x.endsWith(".html"));
 const source = (name) => readFileSync("src/" + name, "utf8");
 
@@ -106,6 +124,37 @@ test("the deployment contains only the four public routes", () => {
 });
 for (const name of html) {
   const page = read(name);
+  test(name + " prerenders a localized share card", () => {
+    const path = name === "index.html" ? "/" : "/" + name.slice(0, -5);
+    const lang = path.endsWith("id") ? "id" : "en";
+    const image = "share/zweihander-" + lang + ".jpg";
+    const head = page.split("</head>")[0];
+    const meta = Object.fromEntries(
+      Array.from(
+        head.matchAll(/<meta (?:property|name)="([^"]+)" content="([^"]+)"/g),
+        ([, key, value]) => [key, value],
+      ),
+    );
+    assert.ok(
+      head.includes('rel="canonical" href="' + publicOrigin + path + '"'),
+    );
+    assert.equal(meta["og:url"], publicOrigin + path);
+    assert.equal(meta["og:locale"], lang === "en" ? "en_US" : "id_ID");
+    assert.equal(meta["og:image"], publicOrigin + "/" + image);
+    assert.equal(meta["og:image:type"], "image/jpeg");
+    assert.equal(meta["og:image:width"], "1200");
+    assert.equal(meta["og:image:height"], "630");
+    assert.equal(meta["twitter:card"], "summary_large_image");
+    assert.equal(meta["og:description"], meta.description);
+    assert.ok(head.includes("<title>" + meta["og:title"] + "</title>"));
+    for (const key of ["title", "description", "image", "image:alt"]) {
+      assert.ok(meta["og:" + key]);
+      assert.equal(meta["twitter:" + key], meta["og:" + key]);
+    }
+    const bytes = readFileSync("build/" + image);
+    assert.equal(bytes.readUInt16BE(0), 0xffd8);
+    assert.ok(bytes.length < 300_000);
+  });
   test(name + " has a restrictive CSP and resolves internal links", () => {
     assert.match(page, /script-src 'self'/);
     assert.match(page, /connect-src 'self'/);
@@ -118,10 +167,13 @@ for (const name of html) {
       if (target.startsWith("https://")) {
         assert.equal(attr, "href");
         assert.ok(
-          [
-            "https://github.com/aangwijaya/zweihander/releases",
-            "https://aangwijaya.github.io/zweihander/",
-          ].includes(target),
+          target ===
+            publicOrigin +
+              (name === "index.html" ? "/" : "/" + name.slice(0, -5)) ||
+            [
+              productRelease,
+              "https://aangwijaya.github.io/zweihander/",
+            ].includes(target),
         );
         continue;
       }
@@ -135,6 +187,15 @@ for (const name of html) {
     }
   });
 }
+test("all four pages display and install the same product release", () => {
+  assert.match(product.tag, /^v\d+\.\d+\.\d+$/);
+  for (const file of html) {
+    const page = read(file).replace(/<!--[\s\S]*?-->/g, "");
+    assert.ok(page.includes(`href="${productRelease}"`), file);
+    assert.ok(page.includes(`Zweihander ${product.tag}`), file);
+    assert.ok(page.includes(`--tag ${product.tag} zwei-tui`), file);
+  }
+});
 test("both locales share the same sections and label Web as planned", () => {
   for (const [file, lang, planned] of [
     ["index.html", "en", "Planned"],
