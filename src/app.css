@@ -80,7 +80,6 @@ footer a,
 }
 .brand {
   margin-right: auto;
-  gap: 9px;
   color: #eee;
   font:
     550 20px/1 "Segoe UI",
@@ -90,28 +89,6 @@ footer a,
 }
 .brand:is(:hover, :focus-visible) {
   text-decoration: none;
-}
-.brand-light {
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-  opacity: 0;
-}
-.brand:is(:hover, :focus-visible) .brand-light {
-  stroke-dashoffset: 0;
-  opacity: 1;
-  filter: drop-shadow(0 0 4px #e4002b99);
-}
-@media (prefers-reduced-motion: no-preference) {
-  .brand-light {
-    transition:
-      opacity 200ms,
-      stroke-dashoffset 0s 200ms;
-  }
-  .brand:is(:hover, :focus-visible) .brand-light {
-    transition:
-      stroke-dashoffset 500ms ease,
-      opacity 120ms;
-  }
 }
 .language {
   font:
@@ -186,6 +163,11 @@ footer button:disabled {
 }
 #tour .active {
   visibility: visible;
+}
+/* Keep the hero copy above the nave even while the panel keyframes
+   assign the outgoing and incoming sections their stacking order. */
+#tour #overview {
+  z-index: 12 !important;
 }
 .chapter {
   display: flex;
@@ -262,6 +244,9 @@ p {
 .action {
   font-size: clamp(16px, 1.35vw, 24px);
   gap: 16px;
+}
+.hero .action span {
+  color: #ff5466;
 }
 .action span {
   font-size: 1.3em;
@@ -681,11 +666,6 @@ code {
   }
   .brand {
     font-size: 17px;
-    gap: 7px;
-  }
-  .brand svg {
-    width: 28px;
-    height: 28px;
   }
   footer nav {
     display: none;
@@ -757,11 +737,6 @@ header .short-label {
   }
   .brand {
     font-size: 15px;
-    gap: 5px;
-  }
-  .brand svg {
-    width: 24px;
-    height: 24px;
   }
   .hero h1 {
     font-size: 10vw;

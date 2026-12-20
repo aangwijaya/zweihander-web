@@ -73,18 +73,6 @@
 </svelte:head>
 <header>
   <a class="brand" href={(manual ? home : "") + "#overview"}>
-    <svg viewBox="0 0 64 64" width="32" height="32" aria-hidden="true">
-      <g fill="none" stroke="var(--red)" stroke-width="3.5">
-        {#each ["M22 8L9 16V48L22 56", "M42 8L55 16V48L42 56"] as side}
-          <path d={side} />
-          <path class="brand-light" d={side} pathLength="1" stroke="#ff6679" />
-        {/each}
-      </g>
-      <path
-        fill="currentColor"
-        d="M29 4H35L36 6L35 8H29L28 6ZM30 9H34V19H30ZM24 20H40L43 25H39L37 23H27L25 25H21ZM29 24H35V49L32 60L29 49Z"
-      />
-    </svg>
     Zweihander
   </a>
   <a href={(manual ? home : "") + "#demo"}>Demo</a>
