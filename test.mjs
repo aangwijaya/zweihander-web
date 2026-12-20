@@ -4,20 +4,8 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { localTag } from "./product-version.mjs";
 import product from "./src/lib/product.json" with { type: "json" };
 import { createHash } from "node:crypto";
-import { soulPhase } from "./src/lib/soul-manifestation.js";
-
-test("Soul Manifestation forms silver before impact and heats the guard last", () => {
-  assert.equal(soulPhase(0).blade, 0);
-  assert.equal(soulPhase(0.54).blade, 1);
-  assert.ok(soulPhase(0.54).lift < -9);
-  assert.deepEqual(soulPhase(1), { blade: 1, guard: 1, contact: 1, lift: -0 });
-  for (let i = 0; i <= 1000; i++) {
-    const { blade, guard, contact, lift } = soulPhase(i / 1000);
-    if (contact > 0) assert.ok(lift >= -9 && blade === 1);
-    if (guard > 0) assert.ok(contact === 1 && lift === 0);
-  }
-});
 import {
+  firstLight,
   guardWidth,
   bladeTail,
   continueMotion,
@@ -29,6 +17,36 @@ import {
   tourDuration,
   scrollTarget,
 } from "./src/lib/motion.js";
+
+test("First Light only animates lighting on the first visit", async () => {
+  const calls = [];
+  const main = {
+    querySelector: (selector) => ({
+      animate: (frames, options) => calls.push([selector, frames, options]),
+    }),
+  };
+  firstLight(main, 0, false);
+  firstLight(main, 0, false);
+  assert.deepEqual(
+    calls.map(([selector]) => selector),
+    [".spotlight", ".stone-light"],
+  );
+  for (const [, frames, options] of calls) {
+    assert.deepEqual(frames.map(Object.keys), [["opacity"], ["opacity"]]);
+    assert.ok(frames[0].opacity > 0 && frames[0].opacity < 1);
+    assert.equal(frames[1].opacity, 1);
+    assert.equal(options.duration, 2100);
+  }
+  for (const [section, reduced] of [
+    [1, false],
+    [0, true],
+  ]) {
+    const fresh = await import("./src/lib/motion.js?entry=" + section);
+    fresh.firstLight(main, section, reduced);
+    fresh.firstLight(main, 0, false);
+  }
+  assert.equal(calls.length, 2);
+});
 
 test("copper retreats to the spark positions, leaving silver on the descent", () => {
   assert.ok(Math.abs(guardWidth(0) - 11.3) < 1e-6);
@@ -127,7 +145,7 @@ for (const name of html) {
   test(name + " prerenders a localized share card", () => {
     const path = name === "index.html" ? "/" : "/" + name.slice(0, -5);
     const lang = path.endsWith("id") ? "id" : "en";
-    const image = "share/zweihander-" + lang + ".jpg";
+    const image = "share/zweihander-nave-" + lang + ".jpg";
     const head = page.split("</head>")[0];
     const meta = Object.fromEntries(
       Array.from(

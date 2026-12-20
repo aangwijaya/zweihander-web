@@ -1,5 +1,24 @@
 import { createAshTrail } from "./ash-trail.js";
-import { soulManifestation } from "./soul-manifestation.js";
+
+// The first tour entry consumes the intro, including deep links. Keep these
+// opacity animations out of the reversible camera and marker timeline.
+let entered = false;
+export function firstLight(main, section, reduced) {
+  if (entered) return;
+  entered = true;
+  if (section !== 0 || reduced) return;
+  for (const [selector, from] of [
+    [".spotlight", 0.32],
+    [".stone-light", 0.78],
+  ]) {
+    main
+      .querySelector(selector)
+      .animate([{ opacity: from }, { opacity: 1 }], {
+        duration: 2100,
+        easing: "ease-in-out",
+      });
+  }
+}
 
 export const tourDuration = { overview: 1580, section: 880, exposure: 1000 };
 
@@ -205,8 +224,7 @@ export function createMotion(main, panels) {
   }
 
   // Batch the stone in a handful of paths so zooming never rebuilds individual grains.
-  const ground = q(".sanctuary"),
-    chips = q(".chips");
+  const chips = q(".chips");
   let seed = 219;
   const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   const grains = Array(16).fill("");
@@ -318,7 +336,6 @@ export function createMotion(main, panels) {
 
   let running = [];
   let trip;
-  let intro;
   const swordDepth = q(".sword-depth");
   let previousX = 0,
     previousY = 0;
@@ -408,7 +425,6 @@ export function createMotion(main, panels) {
   observer.observe(main);
   panels[0].addEventListener("scroll", align);
   function transition(start, n) {
-    intro?.(true);
     die.style.opacity = n === 0 ? 1 : 0;
     const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (!reduced && reversing(start, n)) {
@@ -440,19 +456,7 @@ export function createMotion(main, panels) {
     // Overview, so its bounding box would otherwise include the reverse zoom.
     const { w, h, x, y, s } = geometry();
     world.style.transform = camera(x, y, s);
-    if (start === n && n === 0) {
-      intro = soulManifestation({
-        socket,
-        steel,
-        ground,
-        chips,
-        reduced: matchMedia("(prefers-reduced-motion: reduce)"),
-        offset: () => ({ x: previousX, y: previousY }),
-        done: () => {
-          intro = undefined;
-        },
-      });
-    }
+    if (start === n) firstLight(main, n, reduced);
     if (start === n || reduced) return;
     const forward = n > start;
     // Leaving an unfinished return to Overview after the blade has
@@ -684,7 +688,6 @@ export function createMotion(main, panels) {
     reversing,
     target,
     destroy() {
-      intro?.();
       trail.clear();
       stop();
       observer.disconnect();

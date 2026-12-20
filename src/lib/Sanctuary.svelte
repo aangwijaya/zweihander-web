@@ -46,20 +46,49 @@
         stop-color="#34424d"
       />
     </linearGradient>
-    <linearGradient id="steel">
-      <stop stop-color="#9caeb8" /><stop offset=".14" stop-color="#5c6e77" />
-      <stop offset=".48" stop-color="#384954" /><stop
-        offset=".51"
-        stop-color="#9eafb6"
-      />
+    <!-- At phone size the blade is only 6–7 CSS pixels across. -->
+    <linearGradient id="mobile-steel">
+      <stop stop-color="#9caeb8" />
+      <stop offset=".14" stop-color="#5c6e77" />
+      <stop offset=".48" stop-color="#384954" />
+      <stop offset=".51" stop-color="#9eafb6" />
       <stop offset="1" stop-color="#f3faff" />
     </linearGradient>
+    <linearGradient id="mobile-copper" x1="0" y1="1" x2="1" y2="0">
+      <stop stop-color="#62141c" />
+      <stop offset=".36" stop-color="#b73638" />
+      <stop offset=".79" stop-color="#ed6454" />
+      <stop offset="1" stop-color="#96252e" />
+    </linearGradient>
+    <linearGradient id="leather">
+      <stop stop-color="#272a2f" />
+      <stop offset=".22" stop-color="#484c51" />
+      <stop offset=".64" stop-color="#898e92" />
+      <stop offset=".91" stop-color="#484c51" />
+      <stop offset="1" stop-color="#272a2f" />
+    </linearGradient>
+    <linearGradient id="hilt-steel">
+      <stop stop-color="#9eaaad" />
+      <stop offset=".22" stop-color="#252d31" />
+      <stop offset=".54" stop-color="#a4b0b6" />
+      <stop offset=".65" stop-color="#f0f5f4" />
+      <stop offset="1" stop-color="#34424a" />
+    </linearGradient>
+    <linearGradient id="steel">
+      <stop stop-color="#e5ecea" />
+      <stop offset=".1" stop-color="#515d62" />
+      <stop offset=".43" stop-color="#748086" />
+      <stop offset=".5" stop-color="#e3e5df" />
+      <stop offset=".54" stop-color="#b5c0c3" />
+      <stop offset=".86" stop-color="#839196" />
+      <stop offset=".92" stop-color="#47565b" />
+      <stop offset="1" stop-color="#e4eae6" />
+    </linearGradient>
     <linearGradient id="copper" x1="0" y1="1" x2="1" y2="0">
-      <stop stop-color="#62141c" /><stop offset=".36" stop-color="#b73638" />
-      <stop offset=".79" stop-color="#ed6454" /><stop
-        offset="1"
-        stop-color="#96252e"
-      />
+      <stop stop-color="#55131e" />
+      <stop offset=".36" stop-color="#a52734" />
+      <stop offset=".79" stop-color="#dc5356" />
+      <stop offset="1" stop-color="#741b29" />
     </linearGradient>
     <linearGradient id="shaft" x1="0" y1="0" x2="0" y2="1">
       <stop stop-color="#cfdee3" stop-opacity="0" />
@@ -141,7 +170,9 @@
               width="960"
               height="200"
             />
-            <ellipse rx="178" ry="28" fill="url(#ash-light)" opacity=".24" />
+            <g class="stone-light">
+              <ellipse rx="178" ry="28" fill="url(#ash-light)" opacity=".24" />
+            </g>
             <image
               class="mist-back"
               href="/nave-mist.webp"
@@ -172,26 +203,95 @@
         </g>
         <g clip-path="url(#stone-line)">
           <g class="steel" fill="url(#steel)">
-            <path d="M30 0h4l.6 2-1.3 2h-2.6l-1.3-2Z" />
-            <path fill="#68757e" d="M30.6 4h2.8v22h-2.8Z" />
+            <path
+              class="pommel"
+              fill="url(#hilt-steel)"
+              d="M30 0h4l.6 2-1.3 2h-2.6l-1.3-2Z"
+            />
+            <path class="grip" fill="url(#leather)" d="M30.6 4h2.8v22h-2.8Z" />
+            <g class="hilt-detail" fill="none">
+              <path
+                fill="#e6eaed"
+                opacity=".55"
+                d="M29.4 2 30 0h4l.6 2-.95-1.36h-3.28Z"
+              />
+              <path
+                fill="#121820"
+                opacity=".5"
+                d="M29.4 2 30.8 3.3h2.4L34.6 2l-1.3 2h-2.6Z"
+              />
+              {#each Array(11) as _, i}
+                <g transform={`translate(30.6 ${6.14 + i * 1.82})`}>
+                  <path d="M0 0 2.8-.96" stroke="#17191e" stroke-width=".32" />
+                  <path
+                    d="M0 .23 2.8-.73"
+                    stroke="#c5c9ca"
+                    stroke-width=".14"
+                    opacity=".68"
+                  />
+                </g>
+              {/each}
+              <path
+                d="M31 7.4l.84-.28m.36 4.58.92-.31m-2.2 3.55.61-.21m.34 6.67 1.2-.41"
+                stroke="#dbdee0"
+                stroke-width=".12"
+                opacity=".45"
+              />
+              {#each [4, 24.24] as y}
+                <rect
+                  x="30.47"
+                  {y}
+                  width="3.06"
+                  height=".76"
+                  fill="url(#hilt-steel)"
+                  stroke="#202328"
+                  stroke-width=".1"
+                />
+              {/each}
+            </g>
             <path d="M28.8 27.5h6.4l-.65 59.4L32 101l-2.55-14.1Z" />
             <path fill="#26343d" d="M31.36 30h1.28L32 82Z" />
             <ellipse
+              class="blade-reflection"
               cx="34"
               cy="38"
               rx="2.55"
               ry="39"
               fill="url(#ash-light)"
-              opacity=".55"
+              opacity=".32"
             />
+            <g
+              class="blade-wear"
+              fill="none"
+              stroke="#edf2f3"
+              stroke-width=".09"
+              opacity=".24"
+            >
+              <path
+                d="M29.2 34.8l.84-.4m3.01 7.8 1.5-.59M29.5 56l.75-.38m3.34 13.6.91-.56M30 79l.43-.26"
+              />
+            </g>
             <path fill="url(#silver-guard)" d={guardOutline} />
             <g class="crossguard" clip-path="url(#guard-heat)">
-              <path fill="url(#copper)" d={guardOutline} />
+              <path class="guard-face" fill="url(#copper)" d={guardOutline} />
               <path
+                class="guard-rim"
                 stroke="#ffd8be"
-                stroke-width=".4"
+                stroke-width=".22"
                 opacity=".65"
                 d="M24.2 25h15.6"
+              />
+              <path
+                class="guard-detail"
+                fill="#390812"
+                opacity=".4"
+                d="M20.7 30.1 25.25 27.5h13.5l4.55 2.6h-2.6L38.5 28h-13l-2.2 2.1Z"
+              />
+              <path
+                class="guard-detail"
+                fill="#e6dfd8"
+                opacity=".48"
+                d="M25 25h.8l-.6.29Zm3.6 2.9.7-.24.35.24Zm7.1-2.9h1.15l-.52.23Zm4.4.5.68.98-.54-.42Z"
               />
             </g>
           </g>
@@ -222,6 +322,29 @@
 </svg>
 
 <style>
+  @media (max-width: 760px) {
+    .steel,
+    .pommel {
+      fill: url(#mobile-steel);
+    }
+    .grip {
+      fill: #68757e;
+    }
+    .hilt-detail,
+    .blade-wear,
+    .guard-detail {
+      display: none;
+    }
+    .blade-reflection {
+      opacity: 0.55;
+    }
+    .guard-face {
+      fill: url(#mobile-copper);
+    }
+    .guard-rim {
+      stroke-width: 0.4;
+    }
+  }
   @media (prefers-reduced-motion: no-preference) {
     .mist-back {
       animation: drift 28s ease-in-out -9s infinite alternate;
@@ -235,18 +358,6 @@
       }
       to {
         transform: translateX(145px);
-      }
-    }
-    .spotlight {
-      transform-origin: 0 0;
-      animation: sway 13s ease-in-out infinite alternate;
-    }
-    @keyframes sway {
-      from {
-        transform: skewX(-0.45deg);
-      }
-      to {
-        transform: skewX(0.45deg);
       }
     }
   }

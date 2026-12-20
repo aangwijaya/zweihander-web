@@ -27,11 +27,11 @@
         )
       : overviewCopy(lang),
   );
-  const image = $derived(origin + "/share/zweihander-" + lang + ".jpg");
+  const image = $derived(origin + "/share/zweihander-nave-" + lang + ".jpg");
   const imageAlt = $derived(
     t(
-      "Zweihander — Offline security audits for code, Coding Agents, and Linux servers.",
-      "Zweihander — Audit keamanan offline untuk kode, Coding Agent, dan server Linux.",
+      "Zweihander — Security audits. Offline. A silver sword stands in cracked stone under a shaft of light.",
+      "Zweihander — Audit keamanan. Offline. Pedang perak tertancap di batu retak di bawah sorot cahaya.",
     ),
   );
   let hash = $state("");

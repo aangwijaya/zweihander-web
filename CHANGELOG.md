@@ -4,6 +4,12 @@ Satu bagian per merge ke `main`, dengan tanggal dan poin singkat. Yang terbaru d
 Selama situs belum memiliki tag rilis, ID commit menandai versi situs. Nomor versi Zweihander mengikuti rilis CLI.
 
 ## Unreleased
+- First Light + Still Nave menggantikan Soul Manifestation. Pedang sudah tertancap saat Overview dibuka. Sorot cahaya menguat selama 2,1 detik dan tidak diulang saat kembali dari Areas.
+- Di desktop, gagang pedang memakai lilitan kulit Ash Grey dengan sedikit bekas pemakaian. Di ponsel, detail pedang tetap sederhana agar pantulan bilah dan pembatas merah terlihat jelas.
+- Pratinjau tautan berbahasa Inggris dan Indonesia kini menampilkan pedang dan latar Nave terbaru.
+
+## a60b631
+2026-12-20
 - Overview kini memakai latar Nave dengan pilar samar, lantai batu, dan retakan yang bercabang dari titik pedang menancap.
 - Kabut melintas di depan dan belakang pedang. Tepi kabut memudar lebih bertahap agar menyatu dengan lantai di layar ponsel.
 - Nama Zweihander di bilah navigasi kini tampil tanpa ikon. Panah pada tautan “Explore the audit” berwarna merah.
