@@ -235,21 +235,54 @@ export function createMotion(main, panels) {
       opacity: ((i % 8) + 0.5) * 0.075,
     }),
   );
-  let cracks = "";
-  for (let i = 0; i < 7; i++) {
-    const a = i * 2.4;
-    cracks += "M0 0";
-    for (let j = 1; j <= 6; j++) {
-      const x = Math.cos(a) * j * 8 + Math.sin(j * 6.7 + i) * 3;
-      const y = Math.sin(a) * j * 1.4 + Math.cos(j * 4 + i) * 0.85;
-      cracks += `L${x} ${y}`;
-    }
-  }
-  q(".cracks").setAttribute("d", cracks);
-
+  // Project each tapered cut and its heat trace from the same stone surface.
   const litCracks = q(".lit-cracks");
-  for (const d of cracks.split("M").slice(1))
-    svgElement(litCracks, "path", { d: "M" + d, pathLength: 1 });
+  let cracks = "";
+  function split(x, z, angle, steps, width, branch = false) {
+    const upper = [],
+      lower = [],
+      trace = [];
+    let heading = angle;
+    for (let j = 0; j <= steps; j++) {
+      const scale = 1 / (1 - z / 900);
+      const u = (x * scale).toFixed(1),
+        v = z * scale * 0.22;
+      const r = width * (1 - j / steps) * (0.45 + random());
+      upper.push(u + " " + (v - r).toFixed(1));
+      lower.push(u + " " + (v + r).toFixed(1));
+      trace.push(u + " " + v.toFixed(1));
+      if (!branch && j % 12 === 6)
+        split(
+          x,
+          z,
+          heading + (random() < 0.5 ? -1 : 1),
+          Math.ceil((steps - j) * 0.46),
+          r * 0.58,
+          true,
+        );
+      if (j % 5 === 0) heading = angle + (random() - 0.5) * 1.1;
+      const a = heading + (random() - 0.5) * 1.5;
+      const step = 3 + random() * 7;
+      x += Math.cos(a) * step;
+      z += Math.sin(a) * step;
+    }
+    cracks += "M" + upper.concat(lower.reverse()).join("L") + "Z";
+    if (!branch)
+      svgElement(litCracks, "path", {
+        d: "M" + trace.join("L"),
+        pathLength: 1,
+      });
+  }
+  for (const [angle, steps, width] of [
+    [0.44, 43, 1.7],
+    [2.86, 49, 2.1],
+    [2.1, 24, 1.4],
+    [-1.08, 29, 1.15],
+    [-2.57, 36, 1.6],
+    [1.14, 22, 1.2],
+  ])
+    split(0, 0, angle, steps, width);
+  q(".cracks").setAttribute("d", cracks);
 
   const steel = q(".steel");
   const sparks = [-1, 1].map(() =>

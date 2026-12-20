@@ -4,6 +4,12 @@ Satu bagian per merge ke `main`, dengan tanggal dan poin singkat. Yang terbaru d
 Selama situs belum memiliki tag rilis, ID commit menandai versi situs. Nomor versi Zweihander mengikuti rilis CLI.
 
 ## Unreleased
+- Overview kini memakai latar Nave dengan pilar samar, lantai batu, dan retakan yang bercabang dari titik pedang menancap.
+- Kabut melintas di depan dan belakang pedang. Tepi kabut memudar lebih bertahap agar menyatu dengan lantai di layar ponsel.
+- Nama Zweihander di bilah navigasi kini tampil tanpa ikon. Panah pada tautan “Explore the audit” berwarna merah.
+
+## 07b113f
+2026-12-20
 - Overview kini menampilkan judul, pedang, dan deskripsi dalam satu kolom dengan sorotan cahaya di tengah. Ukuran pedang dan animasi pembuka tetap sama.
 - Areas, Exposure, dan Getting Started mengikuti susunan vertikal dengan jarak yang menyesuaikan tinggi layar. Transisi dua arah, jalur titik merah, dan susunan panel demo TUI tetap dipertahankan.
 

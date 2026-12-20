@@ -6,6 +6,16 @@
 <canvas class="ash-trail" aria-hidden="true" width="1" height="1"></canvas>
 <svg class="die" aria-hidden="true">
   <defs>
+    <linearGradient id="pillar">
+      <stop stop-color="#87929a" stop-opacity=".38" />
+      <stop offset=".045" stop-color="#384046" stop-opacity=".54" />
+      <stop offset=".34" stop-color="#14181c" stop-opacity=".76" />
+      <stop offset="1" stop-color="#030506" stop-opacity=".94" />
+    </linearGradient>
+    <radialGradient id="nave-haze">
+      <stop stop-color="#9da7ad" stop-opacity=".22" />
+      <stop offset="1" stop-color="#97a6b0" stop-opacity="0" />
+    </radialGradient>
     <linearGradient id="blade-trace" x1="0" y1="0" x2="0" y2="1">
       <stop stop-color="#be0024" stop-opacity="0" />
       <stop offset=".52" stop-color="#ec1033" stop-opacity=".72" />
@@ -75,6 +85,39 @@
       <g class="mark">
         <g class="sanctuary">
           <g transform="translate(32 92) scale(.6383)">
+            <g class="nave">
+              <ellipse
+                cy="-110"
+                rx="590"
+                ry="360"
+                fill="url(#nave-haze)"
+                opacity=".66"
+              />
+              {#each [-1, 1] as side}
+                <g transform={`scale(${side} 1)`}>
+                  {#each [132, 159, 198, 257, 354, 530] as x, i}
+                    {@const base = -112 + i * 14}
+                    <g opacity={0.14 + i * 0.069}>
+                      <path d={`M${x} ${base}v-780h920v780Z`} fill="#030506" />
+                      <rect
+                        {x}
+                        y={base - 780}
+                        width={x * 0.21}
+                        height="780"
+                        fill="url(#pillar)"
+                      />
+                    </g>
+                  {/each}
+                </g>
+              {/each}
+              <ellipse
+                cy="-64"
+                rx="700"
+                ry="83"
+                fill="url(#nave-haze)"
+                opacity=".74"
+              />
+            </g>
             <ellipse
               cy="-15"
               rx="75"
@@ -91,18 +134,30 @@
                 />
               {/each}
             </g>
-            <ellipse rx="148" ry="20" fill="url(#ash-light)" opacity=".73" />
-            <ellipse rx="76" ry="8" fill="url(#ash-light)" />
-            <g class="grit"></g>
+            <image
+              href="/nave-slate.webp"
+              x="-480"
+              y="-100"
+              width="960"
+              height="200"
+            />
+            <ellipse rx="178" ry="28" fill="url(#ash-light)" opacity=".24" />
+            <image
+              class="mist-back"
+              href="/nave-mist.webp"
+              x="-670"
+              y="-160"
+              width="1340"
+              height="196"
+              preserveAspectRatio="none"
+              opacity=".38"
+            />
+            <g class="grit" opacity=".46"></g>
             <g class="fracture">
               <ellipse cx="-11" cy="1" rx="40" ry="3" fill="url(#contact)" />
-              <path
-                class="cracks"
-                stroke="#151a1c"
-                stroke-width=".78"
-                opacity=".88"
-                fill="none"
-              />
+              <defs><path id="fissures" class="cracks" /></defs>
+              <use href="#fissures" y="1.2" fill="#b2bbc0" opacity=".32" />
+              <use href="#fissures" fill="#070809" />
               <g
                 class="lit-cracks"
                 opacity="0"
@@ -111,7 +166,7 @@
                 stroke-width=".8"
                 stroke-dasharray="1 1"
               ></g>
-              <ellipse rx="9" ry="1.45" fill="url(#contact)" />
+              <ellipse rx="22" ry="4" fill="url(#contact)" />
             </g>
           </g>
         </g>
@@ -142,6 +197,16 @@
           </g>
         </g>
         <g class="chips" transform="translate(32 92) scale(.6383)"></g>
+        <image
+          class="mist-front"
+          href="/nave-mist.webp"
+          x="-300"
+          y="35"
+          width="650"
+          height="76"
+          preserveAspectRatio="none"
+          opacity=".26"
+        />
       </g>
       <g class="energy">
         <g class="blade-trace" fill="url(#blade-trace)" opacity="0">
@@ -158,6 +223,20 @@
 
 <style>
   @media (prefers-reduced-motion: no-preference) {
+    .mist-back {
+      animation: drift 28s ease-in-out -9s infinite alternate;
+    }
+    .mist-front {
+      animation: drift 19s ease-in-out -5s infinite alternate-reverse;
+    }
+    @keyframes drift {
+      from {
+        transform: translateX(-145px);
+      }
+      to {
+        transform: translateX(145px);
+      }
+    }
     .spotlight {
       transform-origin: 0 0;
       animation: sway 13s ease-in-out infinite alternate;

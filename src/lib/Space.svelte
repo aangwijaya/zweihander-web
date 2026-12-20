@@ -90,7 +90,6 @@
           Math.sin(Math.PI * v) ** 2;
       }
     fog.putImageData(pixels, 0, 0);
-    const pattern = ctx.createPattern(mist, "repeat-x");
 
     function sanctuary() {
       const intensity = 1 - 0.42 * Math.min(1, position);
@@ -123,26 +122,18 @@
         ctx.fill();
       }
       function layer(y: number, h: number, opacity: number, rate: number) {
-        if (!pattern) return;
         const tile = span * (1.46 + 0.06 * position);
+        if (!tile || !height) return;
         const dx = time * rate + panX * 3 + position * 24;
         const top = height * (y - h / 2) + panY * 2;
         ctx.globalAlpha = opacity * intensity;
-        pattern.setTransform(
-          new DOMMatrix([
-            tile / mist.width,
-            0,
-            0,
-            (height * h) / mist.height,
-            dx,
-            top,
-          ]),
-        );
-        ctx.fillStyle = pattern;
-        ctx.fillRect(0, top, width, height * h);
+        // Draw the full transparent falloff without clipping a transformed pattern.
+        const left = dx - Math.ceil(dx / tile) * tile;
+        for (let x = left; x < width; x += tile)
+          ctx.drawImage(mist, x, top, tile, height * h);
       }
-      layer(0.76, 0.65, 0.27, 6);
-      layer(0.89, 0.43, 0.22, -9);
+      layer(0.69, 0.78, 0.22, 6);
+      layer(0.82, 0.64, 0.17, -9);
       ctx.globalAlpha = 1;
     }
 
