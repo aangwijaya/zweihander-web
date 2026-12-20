@@ -96,7 +96,7 @@
       const intensity = 1 - 0.42 * Math.min(1, position);
       ctx.globalAlpha = intensity;
       const mobile = width <= 760;
-      const x = width * (mobile ? 0.53 : 0.73) + panX * 1.6;
+      const x = width / 2 + panX * 1.6;
       const light = ctx.createRadialGradient(x, 0, 0, x, 0, height * 0.87);
       light.addColorStop(0, "#788a9c45");
       light.addColorStop(1, "#0000");

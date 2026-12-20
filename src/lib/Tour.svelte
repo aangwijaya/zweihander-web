@@ -177,37 +177,29 @@
   >
     <div class="tour-panels">
       <section id="overview" class:active={active === 0} inert={active !== 0}>
-        <div class="split hero">
-          <div>
-            <h1>
-              {t("Security audits.", "Audit keamanan.")}<br />{t(
-                "Offline.",
-                "Offline.",
-              )}
-            </h1>
-            <p>{overviewCopy(lang)}</p>
-            <a class="action" href="#areas">
-              {t("Explore the audit", "Jelajahi audit")} <span>↓</span>
-            </a>
+        <div class="chapter hero">
+          <h1>
+            {t("Security audits.", "Audit keamanan.")} <span>Offline.</span>
+          </h1>
+          <div class="stage" aria-hidden="true">
+            <div class="socket"></div>
           </div>
-          <div class="socket" aria-hidden="true"></div>
+          <p>{overviewCopy(lang).replace("No uploads.", "No\u00a0uploads.")}</p>
+          <a class="action" href="#areas">
+            {t("Explore the audit", "Jelajahi audit")} <span>↓</span>
+          </a>
         </div>
       </section>
       <section id="areas" class:active={active === 1} inert={active !== 1}>
-        <div class="split">
-          <div>
-            <h2>
-              {t("What gets", "Apa yang")}<br />{t("checked?", "diperiksa?")}
-            </h2>
+        <div class="chapter">
+          <div class="intro">
+            <h2>{t("What gets checked?", "Apa yang diperiksa?")}</h2>
             <p>
               {t(
                 "Zweihander reads local files and settings without changing them.",
                 "Zweihander membaca berkas dan pengaturan lokal tanpa mengubahnya.",
               )}
             </p>
-            <a class="action" href="#demo">
-              {t("Try the demo", "Coba demo")} <span>↓</span>
-            </a>
           </div>
           <div class="areas">
             {#each areas as [name, desc], i}<details name="area" open={i === 0}>
@@ -221,24 +213,24 @@
                 <p>{desc}</p>
               </details>{/each}
           </div>
+          <a class="action" href="#demo">
+            {t("Try the demo", "Coba demo")} <span>↓</span>
+          </a>
         </div>
       </section>
       <section id="demo" class:active={active === 2} inert={active !== 2}>
         <Terminal {lang} onselect={(value) => (finding = value)} />
       </section>
       <section id="exposure" class:active={active === 3} inert={active !== 3}>
-        <div class="split">
-          <div>
-            <h2>
-              {t("Who has", "Siapa yang")}<br />{t("access?", "punya akses?")}
-            </h2>
+        <div class="chapter">
+          <div class="intro">
+            <h2>{t("Who has access?", "Siapa yang punya akses?")}</h2>
             <p>
               {t(
                 "Exposure describes who could reach a Finding. If the context is unclear, Zweihander records an Assumption and lowers confidence.",
                 "Exposure menjelaskan siapa yang bisa menjangkau suatu Finding. Jika konteksnya tidak jelas, Zweihander mencatat Assumption dan menurunkan tingkat keyakinan.",
               )}
             </p>
-            <a class="action" href="#start">{labels[4]} ↓</a>
           </div>
           <div class="finding">
             <a href="#demo" class="back">
@@ -250,14 +242,13 @@
             <strong>{finding?.exposure}</strong>
             <p>{finding?.access}</p>
           </div>
+          <a class="action" href="#start">{labels[4]} ↓</a>
         </div>
       </section>
       <section id="start" class:active={active === 4} inert={active !== 4}>
-        <div class="split">
-          <div>
-            <h2>
-              {t("Run it", "Jalankan")}<br />{t("locally.", "secara lokal.")}
-            </h2>
+        <div class="chapter">
+          <div class="intro">
+            <h2>{t("Run it locally.", "Jalankan secara lokal.")}</h2>
             <p>
               {t(
                 "Install the CLI or try Code checks in your browser with a local folder or ZIP file.",
