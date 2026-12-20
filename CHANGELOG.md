@@ -4,6 +4,10 @@ Satu bagian per merge ke `main`, dengan tanggal dan poin singkat. Yang terbaru d
 Selama situs belum memiliki tag rilis, ID commit menandai versi situs. Nomor versi Zweihander mengikuti rilis CLI.
 
 ## Unreleased
+- Di ponsel, gagang Ash Grey kini memakai enam lilitan kulit yang lebih renggang. Pantulan baja tetap terang dan bilah tetap tanpa goresan.
+
+## 684771e
+2026-12-20
 - First Light + Still Nave menggantikan Soul Manifestation. Pedang sudah tertancap saat Overview dibuka. Sorot cahaya menguat selama 2,1 detik dan tidak diulang saat kembali dari Areas.
 - Di desktop, gagang pedang memakai lilitan kulit Ash Grey dengan sedikit bekas pemakaian. Di ponsel, detail pedang tetap sederhana agar pantulan bilah dan pembatas merah terlihat jelas.
 - Pratinjau tautan berbahasa Inggris dan Indonesia kini menampilkan pedang dan latar Nave terbaru.

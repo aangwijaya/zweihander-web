@@ -209,6 +209,22 @@
               d="M30 0h4l.6 2-1.3 2h-2.6l-1.3-2Z"
             />
             <path class="grip" fill="url(#leather)" d="M30.6 4h2.8v22h-2.8Z" />
+            <!-- Wider spacing keeps the wrap readable on a three-pixel grip. -->
+            <g class="mobile-wrap" fill="url(#mobile-steel)">
+              <rect x="30.47" y="4" width="3.06" height="1" />
+              {#each Array(6) as _, i}
+                <g transform={`translate(30.6 ${7.5 + i * 3.1})`}>
+                  <path d="M0 0 2.8-1" stroke="#22252a" stroke-width=".62" />
+                  <path
+                    d="M0 .52 2.8-.48"
+                    stroke="#c5c9ca"
+                    stroke-width=".35"
+                    opacity=".8"
+                  />
+                </g>
+              {/each}
+              <rect x="30.47" y="24" width="3.06" height="1" />
+            </g>
             <g class="hilt-detail" fill="none">
               <path
                 fill="#e6eaed"
@@ -322,13 +338,16 @@
 </svg>
 
 <style>
+  .mobile-wrap {
+    display: none;
+  }
   @media (max-width: 760px) {
     .steel,
     .pommel {
       fill: url(#mobile-steel);
     }
-    .grip {
-      fill: #68757e;
+    .mobile-wrap {
+      display: inline;
     }
     .hilt-detail,
     .blade-wear,
