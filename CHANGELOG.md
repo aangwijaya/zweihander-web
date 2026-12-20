@@ -4,6 +4,12 @@ Satu bagian per merge ke `main`, dengan tanggal dan poin singkat. Yang terbaru d
 Selama situs belum memiliki tag rilis, ID commit menandai versi situs. Nomor versi Zweihander mengikuti rilis CLI.
 
 ## Unreleased
+- Overview kini menampilkan judul, pedang, dan deskripsi dalam satu kolom dengan sorotan cahaya di tengah. Ukuran pedang dan animasi pembuka tetap sama.
+- Areas, Exposure, dan Getting Started mengikuti susunan vertikal dengan jarak yang menyesuaikan tinggi layar. Transisi dua arah, jalur titik merah, dan susunan panel demo TUI tetap dipertahankan.
+
+## 95100d2
+2026-12-19
+- Konfigurasi Wrangler mendukung pratinjau deployment di CI.
 - Beranda dan dokumentasi kini menyertakan pratinjau tautan untuk WhatsApp dan media sosial dalam bahasa Inggris dan Indonesia.
 - Beranda memperjelas cakupan audit Code, Coding Agents, dan server Linux serta menjelaskan bahwa audit berjalan tanpa unggahan dan tanpa lalu lintas jaringan secara default.
 - Simulasi TUI, dokumentasi, tautan unduhan, dan perintah instalasi menggunakan satu versi rilis Zweihander yang diverifikasi melalui GitHub.
