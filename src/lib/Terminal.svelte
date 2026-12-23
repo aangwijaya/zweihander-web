@@ -42,8 +42,22 @@
   </div>
   <div class="zt">
     <div class="window">
-      <button class="screen" type="button" aria-label="Zweihander TUI"></button>
+      <button
+        class="screen"
+        type="button"
+        aria-label="Zweihander TUI"
+        aria-describedby="terminal-instructions terminal-summary"
+      ></button>
     </div>
+  </div>
+  <div class="accessible">
+    <p id="terminal-instructions">
+      {t(
+        "Use arrow keys to navigate, Enter for details and ? for help.",
+        "Gunakan tombol panah untuk berpindah, Enter untuk rincian dan ? untuk bantuan.",
+      )}
+    </p>
+    <dl id="terminal-summary" aria-live="polite" aria-atomic="true"></dl>
   </div>
   <div class="keys">
     {#each ["←", "↑", "↓", "→", "Enter", "Esc", "f", "?"] as key}<button

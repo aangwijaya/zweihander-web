@@ -344,19 +344,31 @@ export function initTerminal(root, idLocale, onFinding) {
         );
       });
   const num = (n) => String(n).padStart(2, "0");
+  const summary = q("#terminal-summary");
+  const section = root.closest("section");
+  const terminalWindow = q(".window");
+  let previousSummary = "",
+    previousRows = [];
   function render() {
+    const width = root.clientWidth;
+    // Reserve the actual toolbar, status, keys and padding before fitting rows.
+    const chrome = root.offsetHeight - terminalWindow.offsetHeight;
+    const available = section.clientHeight - chrome - 12;
+    let dialogText = "";
     const ids = rows();
     if (!ids.includes(sel)) sel = ids[0] ?? -1;
     // Below 80 columns only the focused panel is shown. Preserve the same keys.
-    const phone = root.clientWidth < 570;
+    const phone = width < 570;
     const W = phone
       ? 44
-      : root.clientWidth >= 1250 && innerHeight >= 920
+      : width >= 1250 && innerHeight >= 920
         ? 160
-        : root.clientWidth >= 820 && innerHeight >= 665
+        : width >= 820 && innerHeight >= 665
           ? 120
           : 80;
-    const H = phone ? 30 : W * 0.3;
+    const H = phone
+      ? Math.min(30, Math.max(23, Math.floor(available / 13)))
+      : W * 0.3;
     const small = W <= 80,
       wide = W === 160,
       items = source(),
@@ -559,7 +571,11 @@ export function initTerminal(root, idLocale, onFinding) {
       "/  " + (area.value === "Both" ? "Code + Host" : area.value),
       "d",
     );
-    put(W - 30, 0, "DESIGN PREVIEW  /  SIMULATION", "d");
+    const preview = t(
+      "DESIGN PREVIEW  /  SIMULATION",
+      "PRATINJAU DESAIN  /  SIMULASI",
+    );
+    put(W - preview.length - 1, 0, preview, "d");
     let X = 1;
     for (const side of ["Outside", "Inside"]) {
       const a = items.filter((x) => match(x, side));
@@ -583,7 +599,7 @@ export function initTerminal(root, idLocale, onFinding) {
       put(
         X + 2,
         2,
-        "/ " + (search.value.replace(/[^ -~]/g, "?") || "Search"),
+        "/ " + (search.value.replace(/[^ -~]/g, "?") || t("Search", "Cari")),
         "d",
         "search",
         W - X - 3,
@@ -600,7 +616,7 @@ export function initTerminal(root, idLocale, onFinding) {
           num(items.filter(outside).length) +
           "   Inside " +
           num(items.filter((x) => !outside(x)).length) +
-          "   / Search",
+          t("   / Search", "   / Cari"),
         "d",
         "search",
       );
@@ -620,42 +636,82 @@ export function initTerminal(root, idLocale, onFinding) {
     }
     let hints =
       panel === 0
-        ? "↑↓ move  → findings  Enter open"
+        ? t(
+            "↑↓ move  → findings  Enter open",
+            "↑↓ pilih  → Findings  Enter buka",
+          )
         : panel === 1
-          ? "↑↓ move  ← view  Enter detail"
-          : "↑↓ scroll  ← findings  Enter popup";
+          ? t("↑↓ move  ← view  Enter detail", "↑↓ pilih  ← View  Enter detail")
+          : t(
+              "↑↓ scroll  ← findings  Enter popup",
+              "↑↓ gulir  ← Findings  Enter buka",
+            );
     if (mode === "detail" && v) {
       for (let j = 4; j < H - 2; j++) put(0, j, " ".repeat(W));
       detail(phone ? 0 : 3, 4, phone ? W : W - 6, H - 6);
-      hints = "↑↓ scroll    n/N next/prev    Esc close    Ctrl+C quit";
+      hints = t(
+        "n/N next/prev  Esc close  Ctrl+C quit",
+        "n/N maju/mundur  Esc tutup  Ctrl+C keluar",
+      );
     }
     if (["help", "export", "filter"].includes(mode)) {
       const opts =
         mode === "filter"
           ? [
-              "Minimum severity      ‹ " + sev[filters[0]] + " ›",
-              "Minimum confidence    ‹ " + conf[filters[1]] + " ›",
-              "Show passed           ‹ " + (filters[2] ? "Yes" : "No") + " ›",
-              "Sort                  ‹ " +
+              t("Minimum severity      ‹ ", "Severity minimum      ‹ ") +
+                sev[filters[0]] +
+                " ›",
+              t("Minimum confidence    ‹ ", "Confidence minimum    ‹ ") +
+                conf[filters[1]] +
+                " ›",
+              t("Show passed           ‹ ", "Tampilkan yang lolos  ‹ ") +
+                (filters[2] ? t("Yes", "Ya") : t("No", "Tidak")) +
+                " ›",
+              t("Sort                  ‹ ", "Urutkan               ‹ ") +
                 (filters[3] ? "Area" : "Severity") +
                 " ›",
-              "Reset filters",
+              t("Reset filters", "Atur ulang filter"),
             ]
           : mode === "export"
             ? ["Markdown", "JSON"]
             : [
-                "↑↓ / jk       Move or scroll",
-                "←→ / hl       Switch panel",
-                "Tab / Shift+Tab    Next / previous panel",
-                "PgUp PgDn     Move by page",
-                "g / G         First / last",
-                "1 2 3         All / Outside / Inside",
-                "Enter         Detail or toggle Area",
-                "Esc           Back",
-                "/  f  e       Search · filter · export",
-                "x  r          Edit · rescan",
-                "?  q  Ctrl+C  Help · quit",
+                t(
+                  "↑↓ / jk       Move or scroll",
+                  "↑↓ / jk         Pilih atau gulir",
+                ),
+                t("←→ / hl       Switch panel", "←→ / hl         Pindah panel"),
+                t(
+                  "Tab / Shift+Tab  Next / prev panel",
+                  "Tab / Shift+Tab Panel lanjut/balik",
+                ),
+                t(
+                  "PgUp PgDn     Move by page",
+                  "PgUp PgDn       Pindah halaman",
+                ),
+                t("g / G         First / last", "g / G           Awal / akhir"),
+                t(
+                  "1 2 3         All / Outside / Inside",
+                  "1 2 3           All / Outside / Inside",
+                ),
+                t(
+                  "Enter         Detail or toggle Area",
+                  "Enter           Detail atau buka Area",
+                ),
+                t("Esc           Back", "Esc             Kembali"),
+                t(
+                  "/  f  e       Search · filter · export",
+                  "/  f  e       Cari · filter · ekspor",
+                ),
+                t(
+                  "x  r          Edit · rescan",
+                  "x  r          Ubah · pindai ulang",
+                ),
+                t(
+                  "?  q  Ctrl+C  Help · quit",
+                  "?  q  Ctrl+C  Bantuan · keluar",
+                ),
               ];
+      dialogText = mode === "help" ? opts.join(". ") : opts[menu];
       const w = Math.min(52, W - 2),
         h = opts.length + 4,
         x = (W - w) / 2,
@@ -666,7 +722,11 @@ export function initTerminal(root, idLocale, onFinding) {
         y,
         w,
         h,
-        { help: "Help", export: "Export", filter: "Filters" }[mode],
+        {
+          help: t("Help", "Bantuan"),
+          export: t("Export", "Ekspor"),
+          filter: t("Filters", "Filter"),
+        }[mode],
       );
       opts.forEach((t, j) =>
         put(
@@ -680,12 +740,19 @@ export function initTerminal(root, idLocale, onFinding) {
       );
       hints =
         mode === "filter"
-          ? "↑↓ select  ←→ change  Esc close"
+          ? t("↑↓ select  ←→ change  Esc close", "↑↓ pilih  ←→ ubah  Esc tutup")
           : mode === "export"
-            ? "↑↓ select  Enter export  Esc cancel"
-            : "Esc close  Ctrl+C quit";
+            ? t(
+                "↑↓ select  Enter export  Esc cancel",
+                "↑↓ pilih  Enter ekspor  Esc batal",
+              )
+            : t("Esc close  Ctrl+C quit", "Esc tutup  Ctrl+C keluar");
     }
-    if (mode === "search") hints = "Enter apply  Esc clear  Ctrl+C quit";
+    if (mode === "search")
+      hints = t(
+        "Enter apply  Esc clear  Ctrl+C quit",
+        "Enter pakai  Esc hapus  Ctrl+C keluar",
+      );
     if (mode === "quit") {
       for (let j = 2; j < H; j++) put(0, j, " ".repeat(W));
       put(2, 4, t("Demo ended.", "Demo selesai."), "b");
@@ -704,7 +771,7 @@ export function initTerminal(root, idLocale, onFinding) {
               "  /  " +
               ids.length +
               " Findings   " +
-              (search.value ? "Search: " + search.value : ""))
+              (search.value ? t("Search: ", "Cari: ") + search.value : ""))
       ).padEnd(W - 2),
       "s",
       "",
@@ -713,14 +780,14 @@ export function initTerminal(root, idLocale, onFinding) {
     if (!mode) {
       let k = 1;
       for (const [key, label] of [
-        ...(v ? [["x", "edit"]] : []),
-        ["r", "rescan"],
+        ...(v ? [["x", t("edit", "ubah")]] : []),
+        ["r", t("rescan", "pindai")],
         ...(area.value === "Host" ? [["R", "sudo"]] : []),
-        ["e", "export"],
-        ["/", "search"],
+        ["e", t("export", "ekspor")],
+        ["/", t("search", "cari")],
         ["f", "filter"],
-        ["?", "help"],
-        ["q", "quit"],
+        ["?", t("help", "bantu")],
+        ["q", t("quit", "keluar")],
       ]) {
         put(k, H - 1, key, "b", key);
         k += key.length + 1;
@@ -745,21 +812,30 @@ export function initTerminal(root, idLocale, onFinding) {
         W - 2,
       );
     } else put(1, H - 1, hints, "d");
-    q("[data-status]").textContent =
+    const panelName =
+      {
+        help: t("Help", "Bantuan"),
+        search: t("Search", "Pencarian"),
+        filter: "Filter",
+        export: t("Export", "Ekspor"),
+        detail: "Detail",
+        quit: t("Demo ended", "Demo selesai"),
+      }[mode] || ["View", "Findings", "Detail"][panel];
+    const status =
       notice ||
       (mode === "quit"
         ? t("Press Enter to restart.", "Tekan Enter untuk memulai lagi.")
-        : (mode || ["View", "Findings", "Detail"][panel]) +
-          " · " +
-          (v ? v[0] : t("No results", "Tidak ada hasil")));
+        : panelName + " · " + (v ? v[0] : t("No results", "Tidak ada hasil")));
+    if (q("[data-status]").textContent !== status)
+      q("[data-status]").textContent = status;
     if (phone && !mode) {
       put(0, H - 1, " ".repeat(W));
       let cursor = 1;
       for (const [key, name] of [
-        ["x", "edit"],
-        ["r", "scan"],
-        ["e", "export"],
-        ["/", "find"],
+        ["x", t("edit", "ubah")],
+        ["r", t("scan", "pindai")],
+        ["e", t("export", "ekspor")],
+        ["/", t("find", "cari")],
         ["f", ""],
         ["?", ""],
         ["q", ""],
@@ -780,12 +856,46 @@ export function initTerminal(root, idLocale, onFinding) {
       `Zweihander ${productTag} · ` +
         t("Simulation", "Simulasi") +
         " · " +
-        (mode || ["View", "Findings", "Detail"][panel]) +
+        panelName +
         " · " +
         (v ? v[0] + " " + v[1] : "—"),
     );
-    const frag = document.createDocumentFragment();
-    for (const row of cells) {
+    const fields = dialogText
+      ? [[panelName, dialogText]]
+      : mode === "quit" || !v
+        ? []
+        : [
+            ["Finding", v[0]],
+            ["Severity", v[7]],
+            ["Exposure", v[1]],
+            [t("Location", "Lokasi"), v[2]],
+            [t("Evidence", "Bukti"), v[3]],
+            [t("Who has access?", "Siapa yang punya akses?"), v[4]],
+            [t("Next step", "Langkah berikutnya"), v[5]],
+          ];
+    const description = JSON.stringify(fields);
+    if (description !== previousSummary) {
+      previousSummary = description;
+      summary.replaceChildren(
+        ...fields.flatMap(([name, value]) => {
+          const term = document.createElement("dt"),
+            definition = document.createElement("dd");
+          term.textContent = name;
+          definition.textContent = value;
+          return [term, definition];
+        }),
+      );
+    }
+    for (const [index, row] of cells.entries()) {
+      const prev = previousRows[index];
+      if (
+        prev?.length === W &&
+        row.every(
+          ([ch, style, hit], i) =>
+            ch === prev[i][0] && style === prev[i][1] && hit === prev[i][2],
+        )
+      )
+        continue;
       const line = document.createElement("span");
       line.className = "scrline";
       for (let j = 0; j < W;) {
@@ -800,16 +910,17 @@ export function initTerminal(root, idLocale, onFinding) {
         chunk.textContent = str;
         line.append(chunk);
       }
-      frag.append(line);
+      line.setAttribute("aria-hidden", "true");
+      const existing = screen.children[index];
+      if (existing) existing.replaceWith(line);
+      else screen.append(line);
     }
     screen.style.setProperty(
       "--fs",
-      Math.min(
-        (1.61 * root.clientWidth) / W,
-        (innerHeight * 0.81 - (phone ? 170 : 110)) / H / 1.18,
-      ) + "px",
+      Math.min((1.61 * width) / W, available / H / 1.18) + "px",
     );
-    screen.replaceChildren(frag);
+    while (screen.children.length > H) screen.lastElementChild.remove();
+    previousRows = cells;
   }
 
   function reset() {
@@ -996,12 +1107,16 @@ export function initTerminal(root, idLocale, onFinding) {
     reset();
     render();
   };
-  const observer = new ResizeObserver(render);
-  observer.observe(root);
-  window.addEventListener("resize", render);
+  let frame;
+  const observer = new ResizeObserver(() => {
+    cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(render);
+  });
+  for (const el of [section, q(".toolbar"), q(".keys"), q(".status")])
+    observer.observe(el);
   render();
   return () => {
     observer.disconnect();
-    window.removeEventListener("resize", render);
+    cancelAnimationFrame(frame);
   };
 }

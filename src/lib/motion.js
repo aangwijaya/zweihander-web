@@ -336,27 +336,6 @@ export function createMotion(main, panels) {
 
   let running = [];
   let trip;
-  const swordDepth = q(".sword-depth");
-  let previousX = 0,
-    previousY = 0;
-  function pan(x, y) {
-    // Use the camera clock so reversing the zoom restores parallax smoothly.
-    // The blade and sparks recenter together before the glint takes over.
-    const progress = trip
-      ? trip.first
-        ? running[0].effect.getComputedTiming().progress
-        : 1
-      : panels[0].classList.contains("active")
-        ? 0
-        : 1;
-    const weight = 1 - smooth(progress / 0.19);
-    const dx = Math.round(x * weight * 100) / 100;
-    const dy = Math.round(y * weight * 100) / 100;
-    if (dx === previousX && dy === previousY) return;
-    previousX = dx;
-    previousY = dy;
-    swordDepth.setAttribute("transform", `translate(${dx} ${dy})`);
-  }
   function moving() {
     return !!trip && running[0].playState !== "finished";
   }
@@ -682,7 +661,6 @@ export function createMotion(main, panels) {
     };
   }
   return {
-    pan,
     transition,
     moving,
     reversing,

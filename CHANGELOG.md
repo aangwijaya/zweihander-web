@@ -4,6 +4,15 @@ Satu bagian per merge ke `main`, dengan tanggal dan poin singkat. Yang terbaru d
 Selama situs belum memiliki tag rilis, ID commit menandai versi situs. Nomor versi Zweihander mengikuti rilis CLI.
 
 ## Unreleased
+- Beranda memakai desain Museum dengan judul serif dan sorot cahaya hangat. Animasi pembuka First Light tetap berjalan sekali. Pedang dan latar tidak lagi mengikuti kursor.
+- Pratinjau tautan beranda dan dokumentasi memakai gambar Museum dalam bahasa Inggris dan Indonesia.
+- Versi pada demo TUI, dokumentasi, perintah instalasi, dan tautan rilis mengikuti Zweihander v0.2.3.
+- Demo TUI menyesuaikan jumlah baris dengan tinggi layar agar delapan tombol tetap terlihat di ponsel kecil. Teks petunjuk pencarian kini lebih kontras.
+- Bantuan dan petunjuk navigasi mengikuti bahasa situs. Pembaca layar dapat membacakan ringkasan Finding yang dipilih.
+- Saat pengguna berpindah antar-Finding, demo hanya memperbarui baris yang berubah.
+
+## a6adae9
+2026-12-20
 - Di ponsel, gagang Ash Grey kini memakai enam lilitan kulit yang lebih renggang. Pantulan baja tetap terang dan bilah tetap tanpa goresan.
 
 ## 684771e
