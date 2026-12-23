@@ -145,7 +145,7 @@ for (const name of html) {
   test(name + " prerenders a localized share card", () => {
     const path = name === "index.html" ? "/" : "/" + name.slice(0, -5);
     const lang = path.endsWith("id") ? "id" : "en";
-    const image = "share/zweihander-nave-" + lang + ".jpg";
+    const image = "share/zweihander-museum-" + lang + ".jpg";
     const head = page.split("</head>")[0];
     const meta = Object.fromEntries(
       Array.from(

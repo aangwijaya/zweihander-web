@@ -167,7 +167,7 @@
 
 <svelte:window onkeydown={keydown} />
 <div class="home">
-  <Space depth={active} onpan={(x, y) => motion?.pan(x, y)} />
+  <Space depth={active} />
   <Header {lang} selection={finding?.index} />
   <main
     id="tour"

@@ -166,7 +166,7 @@ footer button:disabled {
 #tour .active {
   visibility: visible;
 }
-/* Keep the hero copy above the nave even while the panel keyframes
+/* Keep the hero copy above the sword even while the panel keyframes
    assign the outgoing and incoming sections their stacking order. */
 #tour #overview {
   z-index: 12 !important;
@@ -191,9 +191,13 @@ footer button:disabled {
   gap: clamp(12px, 2svh, 28px);
 }
 .hero h1 span {
+  font-style: italic;
   display: inline-block;
 }
 .hero h1 {
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 400;
+  letter-spacing: -0.055em;
   font-size: clamp(44px, min(6.35vw, 10svh), 126px);
 }
 .chapter h2 {
@@ -241,7 +245,7 @@ p {
 }
 .hero p {
   max-width: min(48ch, 92%);
-  color: #bcbcbc;
+  color: #c7c4be;
 }
 .action {
   font-size: clamp(16px, 1.35vw, 24px);
@@ -280,7 +284,7 @@ p {
   overflow: visible;
 }
 .ash-trail {
-  opacity: 1;
+  filter: opacity(28%);
 }
 .die path,
 .die circle {
@@ -753,8 +757,10 @@ header .short-label {
   .brand {
     font-size: 15px;
   }
+}
+@media (max-width: 420px) {
   .hero h1 {
-    font-size: 10vw;
+    font-size: 9vw;
   }
 }
 @media (max-height: 800px) {

@@ -27,11 +27,11 @@
         )
       : overviewCopy(lang),
   );
-  const image = $derived(origin + "/share/zweihander-nave-" + lang + ".jpg");
+  const image = $derived(origin + "/share/zweihander-museum-" + lang + ".jpg");
   const imageAlt = $derived(
     t(
-      "Zweihander — Security audits. Offline. A silver sword stands in cracked stone under a shaft of light.",
-      "Zweihander — Audit keamanan. Offline. Pedang perak tertancap di batu retak di bawah sorot cahaya.",
+      "Zweihander — Security audits. Offline. A silver sword stands under a warm spotlight.",
+      "Zweihander — Audit keamanan. Offline. Pedang perak berdiri di bawah sorot cahaya hangat.",
     ),
   );
   let hash = $state("");

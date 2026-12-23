@@ -1,10 +1,7 @@
 <script lang="ts">
   import { onMount } from "svelte";
 
-  let {
-    depth,
-    onpan,
-  }: { depth: number; onpan: (x: number, y: number) => void } = $props();
+  let { depth }: { depth: number } = $props();
   let canvas: HTMLCanvasElement;
 
   onMount(() => {
@@ -19,24 +16,6 @@
       time = 0;
     let position = depth,
       speed = 0;
-    let targetX = 0,
-      targetY = 0,
-      panX = 0,
-      panY = 0;
-
-    function follow(event: PointerEvent) {
-      if (reduced.matches || event.pointerType !== "mouse" || !width || !height)
-        return;
-      // Move the scene opposite the viewer, with less travel on small screens.
-      targetX = (1 - (2 * event.clientX) / width) * Math.min(6, width * 0.005);
-      targetY =
-        (1 - (2 * event.clientY) / height) * Math.min(4, height * 0.005);
-    }
-
-    function center() {
-      targetX = targetY = 0;
-    }
-
     // A fixed volume keeps the same particles in view when reversing.
     let seed = 91;
     const random = () =>
@@ -95,7 +74,7 @@
       const intensity = 1 - 0.42 * Math.min(1, position);
       ctx.globalAlpha = intensity;
       const mobile = width <= 760;
-      const x = width / 2 + panX * 1.6;
+      const x = width / 2;
       const light = ctx.createRadialGradient(x, 0, 0, x, 0, height * 0.87);
       light.addColorStop(0, "#788a9c45");
       light.addColorStop(1, "#0000");
@@ -124,8 +103,8 @@
       function layer(y: number, h: number, opacity: number, rate: number) {
         const tile = span * (1.46 + 0.06 * position);
         if (!tile || !height) return;
-        const dx = time * rate + panX * 3 + position * 24;
-        const top = height * (y - h / 2) + panY * 2;
+        const dx = time * rate + position * 24;
+        const top = height * (y - h / 2);
         ctx.globalAlpha = opacity * intensity;
         // Draw the full transparent falloff without clipping a transformed pattern.
         const left = dx - Math.ceil(dx / tile) * tile;
@@ -141,17 +120,10 @@
       frame = 0;
       const dt = Math.min((now - last) / 1000, 0.05);
       const still = reduced.matches;
-      const moving =
-        Math.abs(position - depth) + Math.abs(speed) > 0.001 ||
-        Math.abs(targetX - panX) + Math.abs(targetY - panY) > 0.02;
+      const moving = Math.abs(position - depth) + Math.abs(speed) > 0.001;
       if (!still && !document.hidden) frame = requestAnimationFrame(draw);
       if (!still && !moving && dt < 1 / 24) return;
       last = now;
-      if (still) center();
-      const ease = still ? 1 : 1 - Math.exp(-9 * dt);
-      panX += (targetX - panX) * ease;
-      panY += (targetY - panY) * ease;
-      onpan(panX, panY);
       // A critically damped spring retains momentum across quick scrolls.
       const offset = position - depth;
       const acceleration = speed + 8 * offset;
@@ -176,12 +148,11 @@
         const z = (p.z + 3 - travel) % 1;
         const distance = 0.16 + z;
         const dx =
-          (p.x * width + panX + 6 * Math.sin(time * 0.16 + p.phase)) / distance;
+          (p.x * width + 6 * Math.sin(time * 0.16 + p.phase)) / distance;
         const dy =
           ((((p.y + 0.5 + 1 - (((time * (4 + 6 * p.z)) / height) % 1)) % 1) -
             0.5) *
             height +
-            panY +
             5 * Math.cos(time * 0.13 + p.phase)) /
           distance;
         if (
@@ -221,17 +192,11 @@
       refresh();
     });
     observer.observe(canvas);
-    window.addEventListener("pointermove", follow, { passive: true });
-    document.documentElement.addEventListener("pointerleave", center);
-    window.addEventListener("blur", center);
     reduced.addEventListener("change", refresh);
     document.addEventListener("visibilitychange", refresh);
     return () => {
       cancelAnimationFrame(frame);
       observer.disconnect();
-      window.removeEventListener("pointermove", follow);
-      document.documentElement.removeEventListener("pointerleave", center);
-      window.removeEventListener("blur", center);
       reduced.removeEventListener("change", refresh);
       document.removeEventListener("visibilitychange", refresh);
     };
@@ -247,6 +212,7 @@
     width: 100%;
     height: 100%;
     z-index: -1;
+    opacity: 0.095;
     pointer-events: none;
     mask-image: linear-gradient(transparent, black 17%, black 83%, transparent);
   }
