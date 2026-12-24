@@ -8,6 +8,8 @@
     productTag,
     release,
     install,
+    windowsArchive,
+    windowsDownload,
   } from "./site";
   let { lang }: { lang: Locale } = $props();
   const t = $derived(translate(lang));
@@ -56,6 +58,31 @@
             )}
           </p>
           <Command {lang} command={"zwei"} />
+          <h3 id="windows">Windows (x86_64)</h3>
+          <p>
+            {t(
+              "The native Windows build supports Code scans and the Code TUI. Run Coding Agents and Host scans through WSL.",
+              "Versi Windows native mendukung pemindaian Code dan TUI Code. Jalankan pemindaian Coding Agents dan Host melalui WSL.",
+            )}
+          </p>
+          <a href={windowsDownload}>
+            {t("Download the Windows ZIP", "Unduh ZIP untuk Windows")} ↗
+          </a>
+          <p>
+            {t(
+              "Compare the PowerShell output with SHA256SUMS from the release before extracting the ZIP.",
+              "Cocokkan hasil dari PowerShell dengan SHA256SUMS pada halaman rilis sebelum mengekstrak ZIP.",
+            )}
+            <a href={release}>{t("Release files", "Berkas rilis")} ↗</a>
+          </p>
+          <Command {lang} command={"Get-FileHash .\\" + windowsArchive} />
+          <p>
+            {t(
+              "From the extracted folder, pass your project path to zwei.exe. The executable is unsigned, so Windows SmartScreen may show a warning.",
+              "Dari folder hasil ekstraksi, berikan path proyek ke zwei.exe. Berkas ini belum ditandatangani secara digital sehingga Windows SmartScreen dapat menampilkan peringatan.",
+            )}
+          </p>
+          <Command {lang} command={'.\\zwei.exe code "C:\\path\\to\\repo"'} />
         </section>
         <section id="code">
           <h2>{chapters[1][1]}</h2>
