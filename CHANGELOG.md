@@ -4,6 +4,11 @@ Satu bagian per merge ke `main`, dengan tanggal dan poin singkat. Yang terbaru d
 Selama situs belum memiliki tag rilis, ID commit menandai versi situs. Nomor versi Zweihander mengikuti rilis CLI.
 
 ## Unreleased
+- Getting Started menampilkan perintah instalasi satu baris untuk Linux dan Windows dalam bahasa Inggris dan Indonesia.
+- Sinkronkan demo TUI, dokumentasi, perintah Cargo, dan tautan rilis ke Zweihander v0.2.6.
+
+## 89ab2bc
+2026-12-25
 - Sinkronkan versi demo TUI, dokumentasi, perintah instalasi, dan tautan rilis ke Zweihander v0.2.5.
 - Tambahkan panduan dan unduhan Windows x86_64 dalam dua bahasa. Versi native mendukung Code, sementara Coding Agents dan Host dijalankan melalui WSL.
 

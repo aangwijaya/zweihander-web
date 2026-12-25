@@ -15,6 +15,7 @@
     productTag,
     release,
     install,
+    quickInstall,
   } from "./site";
   let { lang }: { lang: Locale } = $props();
   const t = $derived(translate(lang));
@@ -272,6 +273,30 @@
                 "Unduh untuk Linux",
               )} ↗
             </a>
+            {#if quickInstall}
+              <p>Linux (x86_64, aarch64)</p>
+              <Command {lang} command={quickInstall.linux} />
+              <p>
+                {t(
+                  "Windows PowerShell (x86_64) · Code only",
+                  "Windows PowerShell (x86_64) · Khusus Code",
+                )}
+              </p>
+              <Command {lang} command={quickInstall.windows} />
+              <p>
+                {t(
+                  "The scripts verify the download and run without sudo or administrator rights. Install the Host Scanner separately from the Linux archive.",
+                  "Skrip memverifikasi unduhan dan berjalan tanpa sudo atau hak administrator. Pasang Host Scanner secara terpisah dari arsip Linux.",
+                )}
+              </p>
+            {:else}
+              <p>
+                {t(
+                  "One-line installers for Linux and Windows are planned for v0.2.6. Use the release archives for now.",
+                  "Installer satu baris untuk Linux dan Windows direncanakan untuk v0.2.6. Untuk saat ini, gunakan arsip rilis.",
+                )}
+              </p>
+            {/if}
             <p>
               <a href={docs + "#windows"}>
                 {t(

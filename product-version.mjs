@@ -26,28 +26,37 @@ export function localTag() {
 
 if (import.meta.main) {
   const tag = localTag();
-  const latest = execFileSync(
-    "gh",
-    [
-      "release",
-      "view",
-      "--repo",
-      "aangwijaya/zweihander",
-      "--json",
-      "tagName",
-      "--jq",
-      ".tagName",
-    ],
-    { encoding: "utf8" },
-  ).trim();
+  const latest = JSON.parse(
+    execFileSync(
+      "gh",
+      [
+        "release",
+        "view",
+        "--repo",
+        "aangwijaya/zweihander",
+        "--json",
+        "tagName,assets",
+      ],
+      { encoding: "utf8" },
+    ),
+  );
   assert.equal(
     tag,
-    latest,
+    latest.tagName,
     "Local product sources differ from the latest GitHub release",
   );
   writeFileSync(
     new URL("./src/lib/product.json", import.meta.url),
-    JSON.stringify({ tag }, null, 2) + "\n",
+    JSON.stringify(
+      {
+        tag,
+        quickInstall: ["install.sh", "install.ps1"].every((name) =>
+          latest.assets.some((asset) => asset.name === name),
+        ),
+      },
+      null,
+      2,
+    ) + "\n",
   );
   console.log("Zweihander " + tag);
 }
