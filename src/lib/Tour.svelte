@@ -273,6 +273,14 @@
               )} ↗
             </a>
             <p>
+              <a href={docs + "#windows"}>
+                {t(
+                  "Windows (x86_64) · Code only",
+                  "Windows (x86_64) · Khusus Code",
+                )} →
+              </a>
+            </p>
+            <p>
               {t(
                 "macOS or source build with Cargo",
                 "macOS atau kompilasi dari sumber dengan Cargo",

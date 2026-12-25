@@ -190,6 +190,11 @@ for (const name of html) {
               (name === "index.html" ? "/" : "/" + name.slice(0, -5)) ||
             [
               productRelease,
+              "https://github.com/aangwijaya/zweihander/releases/download/" +
+                product.tag +
+                "/zwei-" +
+                product.tag +
+                "-x86_64-pc-windows-msvc.zip",
               "https://aangwijaya.github.io/zweihander/",
             ].includes(target),
         );

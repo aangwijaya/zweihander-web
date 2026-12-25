@@ -4,6 +4,11 @@ Satu bagian per merge ke `main`, dengan tanggal dan poin singkat. Yang terbaru d
 Selama situs belum memiliki tag rilis, ID commit menandai versi situs. Nomor versi Zweihander mengikuti rilis CLI.
 
 ## Unreleased
+- Sinkronkan versi demo TUI, dokumentasi, perintah instalasi, dan tautan rilis ke Zweihander v0.2.5.
+- Tambahkan panduan dan unduhan Windows x86_64 dalam dua bahasa. Versi native mendukung Code, sementara Coding Agents dan Host dijalankan melalui WSL.
+
+## 521eb1f
+2026-12-23
 - Beranda memakai desain Museum dengan judul serif dan sorot cahaya hangat. Animasi pembuka First Light tetap berjalan sekali. Pedang dan latar tidak lagi mengikuti kursor.
 - Pratinjau tautan beranda dan dokumentasi memakai gambar Museum dalam bahasa Inggris dan Indonesia.
 - Versi pada demo TUI, dokumentasi, perintah instalasi, dan tautan rilis mengikuti Zweihander v0.2.3.
