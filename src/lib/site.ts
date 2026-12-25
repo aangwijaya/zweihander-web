@@ -6,6 +6,13 @@ export const translate = (lang: Locale) => (en: string, id: string) =>
 export const scanner = "https://aangwijaya.github.io/zweihander/";
 export const productTag = product.tag;
 const repository = "https://github.com/aangwijaya/zweihander";
+const latestDownloads = repository + "/releases/latest/download/";
+export const quickInstall = product.quickInstall
+  ? {
+      linux: "curl -fsSL " + latestDownloads + "install.sh | sh",
+      windows: "irm " + latestDownloads + "install.ps1 | iex",
+    }
+  : null;
 export const windowsArchive =
   "zwei-" + productTag + "-x86_64-pc-windows-msvc.zip";
 export const windowsDownload =
