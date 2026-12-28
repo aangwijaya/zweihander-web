@@ -24,7 +24,49 @@
     ["exposure", "Exposure"],
     ["privacy", t("Privacy and limits", "Privasi dan batasan")],
   ]);
+
+  let toc: HTMLElement;
+  let toggle: HTMLButtonElement;
+  let expanded = $state(false);
+  let current = $state(0);
+
+  function trackChapter() {
+    const atEnd =
+      window.scrollY + window.innerHeight >=
+      document.documentElement.scrollHeight - 2;
+    current = atEnd
+      ? chapters.length - 1
+      : Math.max(
+          0,
+          chapters.findLastIndex(
+            ([id]) =>
+              (document.getElementById(id)?.getBoundingClientRect().top ??
+                Infinity) <= 130,
+          ),
+        );
+  }
+
+  function dismiss(event: Event) {
+    if (expanded && !toc.contains(event.target as Node)) expanded = false;
+  }
+  function escape(event: KeyboardEvent) {
+    if (expanded && event.key === "Escape") {
+      expanded = false;
+      toggle.focus();
+    }
+  }
+  $effect(() => {
+    trackChapter();
+  });
 </script>
+
+<svelte:window
+  onscroll={trackChapter}
+  onresize={trackChapter}
+  onpointerdown={dismiss}
+  onfocusin={dismiss}
+  onkeydown={escape}
+/>
 
 <div class="docs">
   <Header {lang} manual />
@@ -34,10 +76,35 @@
       <Patrol {lang} manual bind:this={patrol} />
     </div>
     <div class="manual">
-      <nav aria-label={t("Contents", "Daftar isi")}>
-        {#each chapters as [id, name], i}<a href={"#" + id}>
-            <span>0{i + 1}</span>{name}
-          </a>{/each}
+      <nav bind:this={toc} aria-label={t("Contents", "Daftar isi")}>
+        <button
+          class="toc-toggle"
+          bind:this={toggle}
+          aria-expanded={expanded}
+          aria-controls="chapters"
+          onclick={() => (expanded = !expanded)}
+        >
+          {t("Contents", "Daftar isi")}
+          <span>{chapters[current][1]}</span>
+          <svg width="12" height="8" viewBox="0 0 12 8" aria-hidden="true">
+            <path
+              fill="currentColor"
+              d="M0 0h3v2h2v2h2V2h2V0h3v3h-2v2H8v2H4V5H2V3H0Z"
+            />
+          </svg>
+        </button>
+        <div id="chapters">
+          {#each chapters as [id, name], i}
+            <a
+              href={"#" + id}
+              class:active={current === i}
+              aria-current={current === i ? "location" : undefined}
+              onclick={() => (expanded = false)}
+            >
+              <span>0{i + 1}</span>{name}
+            </a>
+          {/each}
+        </div>
       </nav>
       <article>
         <section id="install">
