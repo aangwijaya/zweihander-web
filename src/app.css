@@ -222,7 +222,7 @@ html {
 }
 body {
   margin: auto;
-  max-width: 1020px;
+  max-width: 1100px;
   padding: 0 5%;
   box-sizing: content-box;
 }
@@ -321,7 +321,7 @@ i:hover span {
 }
 canvas {
   display: block;
-  width: min(100%, clamp(420px, 69vh, 670px));
+  width: 100%;
   height: auto;
   margin: 4px auto;
   image-rendering: pixelated;
@@ -395,10 +395,7 @@ footer {
   .brand {
     font-size: 17px;
   }
-  .links a {
-    font-size: 14px;
-    margin: 0 6px;
-  }
+
   h1 {
     font-size: 8vw;
   }
@@ -436,15 +433,6 @@ footer {
   font-weight: 600;
   letter-spacing: -1px;
 }
-.brand:before {
-  content: "";
-  display: inline-block;
-  width: 8px;
-  height: 8px;
-  background: var(--red);
-  margin-right: 10px;
-  box-shadow: 4px -4px #820017;
-}
 header nav {
   gap: clamp(14px, 2vw, 28px);
 }
@@ -458,18 +446,12 @@ header nav a {
 
 #overview {
   text-align: center;
-  padding: clamp(36px, 6vh, 80px) 0 42px;
+  padding: clamp(28px, 5vh, 62px) 0 0;
 }
 #overview p {
   margin: 0 auto 24px;
   text-wrap: balance;
   text-align: center;
-}
-.links a {
-  display: inline-block;
-  margin: 0 10px;
-  border-bottom: 1px solid #666;
-  padding-bottom: 4px;
 }
 
 p {
@@ -481,11 +463,10 @@ p {
   text-wrap: pretty;
 }
 #overview p {
-  max-width: 580px;
+  max-width: 680px;
   font-size: clamp(15px, 1.6vw, 18px);
 }
 details,
-#start,
 article section {
   border-top: 1px solid #333;
 }
@@ -513,7 +494,7 @@ details[open] summary:after {
 summary:hover,
 .manual nav a:hover,
 article a:hover,
-#start a:hover {
+article a:hover {
   color: var(--arrow);
 }
 dl {
@@ -573,16 +554,13 @@ dt small {
   color: #ccc;
   margin: 0 0 6px;
 }
-#start,
 article section {
   padding: 36px 0;
 }
-#start h2,
 article h2 {
   margin-bottom: 26px;
 }
 article a,
-#start a,
 #exposure a {
   border-bottom: 1px solid #666;
 }
@@ -607,19 +585,9 @@ code {
   font: inherit;
   overflow-wrap: anywhere;
 }
-.command button {
+.command .copy-btn {
   min-height: 34px;
   flex: none;
-}
-.docs-title {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 20px 0;
-}
-.docs-title canvas {
-  margin: 0;
-  width: 32%;
 }
 .manual {
   display: grid;
@@ -661,8 +629,7 @@ article h3 {
   margin-top: 38px;
 }
 @media (max-width: 760px) {
-  header nav small,
-  header nav a:first-child {
+  header nav small {
     display: none;
   }
   header nav {
@@ -683,12 +650,7 @@ article h3 {
     gap: 0 12px;
     margin-bottom: 25px;
   }
-  .docs-title {
-    padding: 28px 0;
-  }
-  .docs-title h1 {
-    font-size: 8vw;
-  }
+
   .toolbar .action {
     margin: 0;
     font-size: 14px;
@@ -714,41 +676,6 @@ article h3 {
   .command {
     padding: 10px;
     gap: 10px;
-  }
-}
-@media (max-width: 480px) {
-  header {
-    height: 82px;
-    display: grid;
-    gap: 0;
-    padding-top: 8px;
-  }
-  header nav {
-    width: 90vw;
-    justify-content: space-between;
-    gap: 4px;
-  }
-  header nav a:first-child {
-    display: block;
-  }
-  html {
-    scroll-padding-top: 88px;
-  }
-  #overview h1 {
-    font-size: 8vw;
-  }
-  .links a {
-    margin: 0 6px;
-    font-size: 14px;
-  }
-  .row small {
-    font-size: 11px;
-  }
-  .manual nav {
-    font-size: 12px;
-  }
-  .manual nav a {
-    gap: 5px;
   }
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -780,5 +707,602 @@ article h3 {
     50% {
       transform: translateY(-0.11em);
     }
+  }
+}
+.install {
+  width: min(100%, 840px);
+  margin: 32px auto 0;
+  text-align: left;
+}
+.console {
+  background: #0b0b0b;
+  border: 1px solid #333;
+}
+.picker,
+.picker label,
+.shell,
+.fine,
+.fine a,
+.copy-btn {
+  display: flex;
+  align-items: center;
+}
+.picker,
+.fine {
+  justify-content: space-between;
+  gap: 10px;
+}
+.picker {
+  padding: 7px 10px 7px 18px;
+  border-bottom: 1px solid #292929;
+  background: #111;
+}
+.picker label {
+  gap: 8px;
+  font-size: 14px;
+  color: #aaa;
+}
+.picker select {
+  background: #111;
+  color: white;
+  border: 0;
+  padding: 8px 3px;
+  font:
+    600 14px "Segoe UI",
+    Arial,
+    sans-serif;
+}
+.copy-btn {
+  gap: 8px;
+  justify-content: center;
+  min-width: 90px;
+  min-height: 36px;
+  padding: 6px 12px;
+  background: #eee;
+  color: #080808;
+  border: 0;
+  font:
+    600 14px "Segoe UI",
+    Arial,
+    sans-serif;
+  clip-path: polygon(
+    4px 0,
+    100% 0,
+    100% calc(100% - 4px),
+    calc(100% - 4px) 100%,
+    0 100%,
+    0 4px
+  );
+}
+.copy-btn:before {
+  content: "";
+  width: 8px;
+  height: 9px;
+  border: 1.5px solid;
+  box-shadow:
+    -3px -3px 0 -1px #eee,
+    -3px -3px 0 0;
+  margin: 3px 1px 0 3px;
+}
+.copy-btn:hover {
+  background: white;
+  box-shadow: inset 0 -3px #e4002b;
+}
+.copy-btn:focus-visible {
+  box-shadow: inset 0 0 0 3px #ff355a;
+}
+.copy-btn:active {
+  transform: translateY(1px);
+}
+.shell {
+  align-items: baseline;
+  gap: 10px;
+  padding: 18px;
+  font:
+    14px/1.65 Consolas,
+    "Liberation Mono",
+    monospace;
+}
+.shell > span {
+  color: #ff355a;
+  font-weight: bold;
+  user-select: none;
+}
+.shell code {
+  min-width: 0;
+  font: inherit;
+  color: #eee;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.fine {
+  color: #aaa;
+  font:
+    13px/1.5 "Segoe UI",
+    Arial,
+    sans-serif;
+  flex-wrap: wrap;
+  padding-top: 5px;
+}
+.fine code {
+  color: #eee;
+}
+.fine a {
+  color: #ccc;
+  gap: 6px;
+  min-height: 36px;
+  font-size: 13px;
+}
+.fine a:hover {
+  color: #fff;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.download b {
+  color: #ccc;
+  font:
+    16px Consolas,
+    monospace;
+}
+@media (max-width: 640px) {
+  .install {
+    margin-top: 22px;
+  }
+  .picker {
+    padding: 6px 7px 6px 12px;
+  }
+  .picker label {
+    gap: 3px;
+    font-size: 13px;
+  }
+  .copy-btn {
+    min-width: 78px;
+    min-height: 40px;
+    font-size: 13px;
+  }
+  .shell {
+    padding: 14px 12px;
+    gap: 7px;
+    font-size: 13px;
+  }
+  .fine {
+    gap: 0 6px;
+    font-size: 12px;
+  }
+  .fine a {
+    min-height: 40px;
+    font-size: 12px;
+  }
+}
+@media (max-width: 375px) {
+  .fine {
+    justify-content: center;
+    flex-direction: column;
+    padding-top: 10px;
+  }
+  .shell {
+    font-size: 12px;
+  }
+}
+.art {
+  overflow: hidden;
+  display: block;
+  background: none;
+  border: 0;
+  padding: 0;
+  width: 100%;
+  position: relative;
+  margin: 15px 0 0;
+  outline-offset: -4px;
+}
+.art canvas {
+  width: 100%;
+  min-width: 710px;
+  margin: 0;
+  position: relative;
+  left: 50%;
+  transform: translateX(-50%);
+  animation: open 1s steps(20) both;
+}
+@keyframes open {
+  from {
+    clip-path: inset(0 50%);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+.hint {
+  display: block;
+  color: #aaa;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  font:
+    11px/1.4 Consolas,
+    monospace;
+  padding: 0 0 24px;
+}
+.art:hover .hint {
+  color: white;
+}
+.story {
+  border-top: 1px solid #393939;
+  display: flex;
+}
+.story button {
+  flex: 1;
+  font:
+    13px Consolas,
+    monospace;
+  background: none;
+  color: #aaa;
+  border: 0;
+  position: relative;
+  padding: 17px 0;
+}
+.story button span {
+  color: #777;
+  margin-right: 10px;
+}
+.story button[aria-pressed="true"] {
+  color: white;
+}
+.story button[aria-pressed="true"] span,
+.story button:enabled:not(.screen):hover {
+  color: #ff4766;
+}
+.story button[aria-pressed="true"]:before {
+  position: absolute;
+  content: "";
+  left: 0;
+  top: -2px;
+  background: #e4002b;
+  height: 3px;
+  width: 100%;
+  animation: draw 0.32s steps(16);
+  transform-origin: left;
+}
+.readout {
+  text-align: center;
+  background: #0d0d0d;
+  padding: 16px 10px;
+  margin-bottom: 40px;
+}
+.readout h3 {
+  margin: 0 0 6px;
+  font-weight: 500;
+  font-size: 18px;
+}
+.readout div {
+  font:
+    14px/1.5 Consolas,
+    monospace;
+  color: #bbb;
+  overflow-wrap: anywhere;
+}
+.enter > * {
+  animation: rise 0.32s steps(7);
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.brand svg {
+  width: 22px;
+  height: 30px;
+}
+header {
+  height: 68px;
+}
+#overview,
+.docs-title {
+  text-align: center;
+  padding: clamp(28px, 5vh, 62px) 0 0;
+}
+h1 {
+  font-size: clamp(44px, 7.2vw, 96px);
+  line-height: 1.06;
+  margin: 0 0 16px;
+}
+h1 i {
+  white-space: nowrap;
+}
+#overview p {
+  max-width: 680px;
+  line-height: 1.5;
+}
+.docs-title .art {
+  margin: 0 auto;
+  max-width: 840px;
+}
+.docs-title .hint {
+  padding-bottom: 18px;
+}
+article .install {
+  margin: 20px 0;
+}
+article .fine a {
+  border: 0;
+}
+.readout .enter h3 {
+  font-size: 18px;
+}
+.art:hover {
+  color: white;
+}
+.shell span {
+  color: var(--arrow);
+  user-select: none;
+  font-weight: 600;
+}
+.story button {
+  min-width: 0;
+}
+.picker select {
+  cursor: pointer;
+}
+.copy-btn {
+  flex: none;
+}
+.fine a {
+  white-space: nowrap;
+}
+.command code {
+  min-width: 0;
+}
+@media (max-width: 760px) {
+  header nav a:first-child {
+    display: block;
+  }
+  header {
+    height: 60px;
+  }
+  header nav {
+    gap: 12px;
+  }
+  .brand {
+    gap: 5px;
+    font-size: 16px;
+  }
+  .brand svg {
+    width: 16px;
+    height: 24px;
+  }
+  .docs-title h1 {
+    font-size: 10vw;
+  }
+  .manual nav {
+    gap: 0 12px;
+    align-items: start;
+  }
+  .manual nav a {
+    font-size: 13px;
+    gap: 6px;
+    line-height: 1.4;
+  }
+  .manual article {
+    min-width: 0;
+  }
+  article section {
+    padding: 24px 0;
+  }
+  article p {
+    font-size: 16px;
+  }
+  .command {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px;
+    padding: 10px;
+    font-size: 13px;
+  }
+  .command .copy-btn {
+    min-width: 64px;
+    padding-inline: 8px;
+  }
+  .command .copy-btn:before {
+    display: none;
+  }
+  .toolbar {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: end;
+  }
+  .toolbar label {
+    display: grid;
+    gap: 4px;
+    min-width: 0;
+  }
+  .toolbar select,
+  .toolbar input {
+    width: 100%;
+    min-width: 0;
+    font-size: 14px;
+    padding-inline: 6px;
+  }
+  .toolbar .action {
+    grid-column: 1/-1;
+  }
+  .keys {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .keys button {
+    min-height: 40px;
+  }
+  .row {
+    gap: 10px;
+  }
+  .row small {
+    text-align: right;
+    font-size: 11px;
+  }
+  footer {
+    gap: 12px;
+    justify-content: center;
+  }
+}
+@media (max-width: 640px) {
+  #overview h1 {
+    font-size: 11.6vw;
+    line-height: 1.02;
+  }
+  #overview h1 i {
+    display: block;
+  }
+  #overview p {
+    font-size: 15px;
+    line-height: 1.5;
+  }
+  .story button {
+    font-size: 12px;
+  }
+  .story button span {
+    display: block;
+    margin: 0 0 5px;
+  }
+  .readout .enter div {
+    font-size: 12px;
+  }
+  .hint {
+    padding: 0 4px 15px;
+  }
+  .art canvas {
+    min-width: 650px;
+  }
+  .picker {
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .picker select {
+    max-width: 135px;
+  }
+  .fine {
+    justify-content: space-between;
+  }
+}
+@media (max-width: 490px) {
+  header {
+    gap: 8px;
+  }
+  header nav {
+    gap: 10px;
+  }
+  header nav a {
+    font-size: 12px;
+    padding: 12px 0;
+  }
+  .brand {
+    font-size: 16px;
+    gap: 4px;
+  }
+  .language {
+    padding-left: 7px;
+  }
+  html {
+    scroll-padding-top: 67px;
+  }
+  .picker select {
+    font-size: 13px;
+    max-width: 119px;
+  }
+  .fine {
+    gap: 0 8px;
+  }
+  .fine a {
+    min-height: 36px;
+  }
+  .fine span {
+    max-width: 64%;
+  }
+  .command {
+    margin: 12px 0 22px;
+  }
+  .story button {
+    font-size: 11px;
+  }
+  #overview {
+    padding-top: 24px;
+  }
+}
+@media (max-width: 370px) {
+  .fine {
+    flex-direction: column;
+    justify-content: center;
+  }
+  .fine span {
+    max-width: 100%;
+  }
+  .picker label {
+    font-size: 12px;
+  }
+  .picker select {
+    max-width: 104px;
+  }
+  .copy-btn {
+    min-width: 66px;
+    padding: 6px;
+  }
+  .picker .copy-btn:before {
+    display: none;
+  }
+  header nav small {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *::before,
+  *::after {
+    animation: none !important;
+  }
+}
+
+@media (max-width: 410px) {
+  .picker select {
+    font-size: 14px;
+  }
+  .docs-title h1 {
+    font-size: 11vw;
+  }
+}
+@media (max-width: 760px) {
+  .toolbar input,
+  .toolbar select {
+    font-size: 16px;
+  }
+  .copy-btn {
+    min-height: 40px;
+  }
+  .manual nav a {
+    min-height: 44px;
+  }
+  .manual nav {
+    gap: 0 8px;
+  }
+  .hint {
+    letter-spacing: 0.035em;
+    line-height: 1.55;
+  }
+}
+@media (max-width: 370px) {
+  .picker .copy-btn {
+    min-width: 60px;
+  }
+  header nav {
+    gap: 8px;
+  }
+  header nav a {
+    font-size: 11px;
+  }
+  .brand svg {
+    width: 14px;
   }
 }
