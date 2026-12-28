@@ -346,14 +346,13 @@ export function initTerminal(root, idLocale, onFinding) {
   const num = (n) => String(n).padStart(2, "0");
   const summary = q("#terminal-summary");
   const section = root.closest("section");
-  const terminalWindow = q(".window");
+
   let previousSummary = "",
     previousRows = [];
   function render() {
     const width = root.clientWidth;
     // Reserve the actual toolbar, status, keys and padding before fitting rows.
-    const chrome = root.offsetHeight - terminalWindow.offsetHeight;
-    const available = section.clientHeight - chrome - 12;
+    const available = Math.min(640, Math.max(390, width * 0.6));
     let dialogText = "";
     const ids = rows();
     if (!ids.includes(sel)) sel = ids[0] ?? -1;
@@ -845,8 +844,8 @@ export function initTerminal(root, idLocale, onFinding) {
         cursor += name.length + 3;
       }
     }
-    if (v)
-      onFinding(
+    if (!v) onFinding(null, -1);
+    else onFinding(
         v,
         data.Code.includes(v) ? data.Code.indexOf(v) : 8 + data.Host.indexOf(v),
       );

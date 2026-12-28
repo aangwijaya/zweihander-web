@@ -342,3 +342,13 @@ test("button hover underlines exclude the terminal grid", () => {
   assert.ok(css.includes("button:enabled:not(.screen):hover"));
   assert.doesNotMatch(css, /button(:enabled)?:hover/);
 });
+
+test("pixel layout uses a shared sword and native page scrolling", () => {
+  for (const file of html) {
+    const page = read(file);
+    assert.match(page, /<canvas class="sword"/);
+    assert.doesNotMatch(page, /tour-panels|class="sanctuary"/);
+  }
+  assert.doesNotMatch(source("lib/Tour.svelte"), /onwheel|ontouchmove/);
+  assert.match(source("lib/pixel.js"), /prefers-reduced-motion: reduce/);
+});

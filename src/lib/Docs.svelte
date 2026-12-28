@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Sword from "./Sword.svelte";
   import Header from "./Header.svelte";
   import Command from "./Command.svelte";
   import {
@@ -27,10 +28,15 @@
 <div class="docs">
   <Header {lang} manual />
   <main>
-    <h1>{t("Documentation", "Dokumentasi")}</h1>
+    <div class="docs-title">
+      <h1>{t("Documentation", "Dokumentasi")}</h1>
+      <Sword />
+    </div>
     <div class="manual">
       <nav aria-label={t("Contents", "Daftar isi")}>
-        {#each chapters as [id, name]}<a href={"#" + id}>{name}</a>{/each}
+        {#each chapters as [id, name], i}<a href={"#" + id}>
+            <span>0{i + 1}</span>{name}
+          </a>{/each}
       </nav>
       <article>
         <section id="install">
@@ -190,6 +196,9 @@
             )}
           </p>
         </section>
+        <a href="#install">
+          {t("Back to installation", "Kembali ke instalasi")} ↑
+        </a>
       </article>
     </div>
   </main>

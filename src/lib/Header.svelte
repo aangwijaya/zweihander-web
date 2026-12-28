@@ -34,12 +34,29 @@
       "Zweihander — Audit keamanan. Offline. Pedang perak berdiri di bawah sorot cahaya hangat.",
     ),
   );
+  let active = $state("overview");
+  function track() {
+    hash = location.hash;
+    if (manual) return;
+    const limit = Math.min(240, innerHeight * 0.35);
+    active =
+      ["start", "demo"].find(
+        (id) =>
+          (document.getElementById(id)?.getBoundingClientRect().top ??
+            Infinity) <= limit,
+      ) ?? "overview";
+    if (
+      scrollY > 0 &&
+      innerHeight + scrollY >= document.documentElement.scrollHeight - 2
+    )
+      active = "start";
+  }
   let hash = $state("");
   function update() {
     hash = location.hash;
   }
   onMount(() => {
-    update();
+    track();
     document.documentElement.lang = lang;
   });
   const query = $derived(
@@ -49,7 +66,7 @@
   );
 </script>
 
-<svelte:window onhashchange={update} />
+<svelte:window onhashchange={update} onscroll={track} onresize={track} />
 <svelte:head>
   <title>{title}</title>
   <meta name="description" content={description} />
@@ -72,25 +89,40 @@
   <meta name="twitter:image:alt" content={imageAlt} />
 </svelte:head>
 <header>
-  <a class="brand" href={(manual ? home : "") + "#overview"}>
-    Zweihander
-  </a>
-  <a href={(manual ? home : "") + "#demo"}>Demo</a>
-  <a href={manual ? home + "#start" : t("/docs", "/docs-id")}>
-    {#if manual && lang === "en"}
-      <span class="full-label">Getting Started</span>
-      <span class="short-label">Start</span>
-    {:else}
-      {manual ? "Mulai" : t("Docs", "Panduan")}
-    {/if}
-  </a>
-  <a
-    class="language"
-    data-sveltekit-reload
-    hreflang={t("id", "en")}
-    aria-label={t("Bahasa Indonesia", "English")}
-    href={other + query + hash}
-  >
-    {t("ID", "EN")}
-  </a>
+  <a class="brand" href={(manual ? home : "") + "#overview"}> Zweihander </a>
+  <nav>
+    <a
+      class:active={!manual && active === "overview"}
+      href={(manual ? home : "") + "#overview"}
+    >
+      <small>01</small>{t("Overview", "Ringkasan")}
+    </a>
+    <a
+      class:active={!manual && active === "demo"}
+      href={(manual ? home : "") + "#demo"}
+    >
+      <small>02</small>Demo
+    </a>
+    <a
+      class:active={!manual && active === "start"}
+      href={(manual ? home : "") + "#start"}
+    >
+      <small>03</small>{t("Start", "Mulai")}
+    </a>
+    <a
+      class:active={manual}
+      href={manual ? "#install" : t("/docs", "/docs-id")}
+    >
+      {t("Docs", "Panduan")}
+    </a>
+    <a
+      class="language"
+      data-sveltekit-reload
+      hreflang={t("id", "en")}
+      aria-label={t("Bahasa Indonesia", "English")}
+      href={other + query + hash}
+    >
+      {t("ID", "EN")}
+    </a>
+  </nav>
 </header>

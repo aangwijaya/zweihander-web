@@ -2,19 +2,26 @@
   import { onMount } from "svelte";
   import { initTerminal } from "./terminal.js";
   import { translate, type Locale, type Finding } from "./site";
-  let { lang, onselect }: { lang: Locale; onselect: (value: Finding) => void } =
+  let {
+    lang,
+    onselect,
+  }: { lang: Locale; onselect: (value: Finding | undefined) => void } =
     $props();
   const t = $derived(translate(lang));
   let root: HTMLDivElement;
   onMount(() =>
-    initTerminal(root, lang === "id", (row: string[], index: number) =>
-      onselect({
-        name: row[0],
-        location: row[2],
-        exposure: row[1],
-        access: row[4],
-        index,
-      }),
+    initTerminal(root, lang === "id", (row: string[] | null, index: number) =>
+      onselect(
+        !row
+          ? undefined
+          : {
+              name: row[0],
+              location: row[2],
+              exposure: row[1],
+              access: row[4],
+              index,
+            },
+      ),
     ),
   );
 </script>
