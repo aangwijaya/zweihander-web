@@ -1,16 +1,18 @@
 <script lang="ts">
+  import Patrol from "./Patrol.svelte";
+  import Install from "./Install.svelte";
   import Header from "./Header.svelte";
   import Command from "./Command.svelte";
   import {
     translate,
     type Locale,
-    scanner,
     productTag,
     release,
     install,
     windowsArchive,
     windowsDownload,
   } from "./site";
+  let patrol: Patrol;
   let { lang }: { lang: Locale } = $props();
   const t = $derived(translate(lang));
   const home = $derived(t("/", "/id"));
@@ -22,19 +24,92 @@
     ["exposure", "Exposure"],
     ["privacy", t("Privacy and limits", "Privasi dan batasan")],
   ]);
+
+  let toc: HTMLElement;
+  let toggle: HTMLButtonElement;
+  let expanded = $state(false);
+  let current = $state(0);
+
+  function trackChapter() {
+    const atEnd =
+      window.scrollY + window.innerHeight >=
+      document.documentElement.scrollHeight - 2;
+    current = atEnd
+      ? chapters.length - 1
+      : Math.max(
+          0,
+          chapters.findLastIndex(
+            ([id]) =>
+              (document.getElementById(id)?.getBoundingClientRect().top ??
+                Infinity) <= 130,
+          ),
+        );
+  }
+
+  function dismiss(event: Event) {
+    if (expanded && !toc.contains(event.target as Node)) expanded = false;
+  }
+  function escape(event: KeyboardEvent) {
+    if (expanded && event.key === "Escape") {
+      expanded = false;
+      toggle.focus();
+    }
+  }
+  $effect(() => {
+    trackChapter();
+  });
 </script>
+
+<svelte:window
+  onscroll={trackChapter}
+  onresize={trackChapter}
+  onpointerdown={dismiss}
+  onfocusin={dismiss}
+  onkeydown={escape}
+/>
 
 <div class="docs">
   <Header {lang} manual />
   <main>
-    <h1>{t("Documentation", "Dokumentasi")}</h1>
+    <div class="docs-title">
+      <h1>{t("Documentation", "Dokumentasi")}</h1>
+      <Patrol {lang} manual bind:this={patrol} />
+    </div>
     <div class="manual">
-      <nav aria-label={t("Contents", "Daftar isi")}>
-        {#each chapters as [id, name]}<a href={"#" + id}>{name}</a>{/each}
+      <nav bind:this={toc} aria-label={t("Contents", "Daftar isi")}>
+        <button
+          class="toc-toggle"
+          bind:this={toggle}
+          aria-expanded={expanded}
+          aria-controls="chapters"
+          onclick={() => (expanded = !expanded)}
+        >
+          {t("Contents", "Daftar isi")}
+          <span>{chapters[current][1]}</span>
+          <svg width="12" height="8" viewBox="0 0 12 8" aria-hidden="true">
+            <path
+              fill="currentColor"
+              d="M0 0h3v2h2v2h2V2h2V0h3v3h-2v2H8v2H4V5H2V3H0Z"
+            />
+          </svg>
+        </button>
+        <div id="chapters">
+          {#each chapters as [id, name], i}
+            <a
+              href={"#" + id}
+              class:active={current === i}
+              aria-current={current === i ? "location" : undefined}
+              onclick={() => (expanded = false)}
+            >
+              <span>0{i + 1}</span>{name}
+            </a>
+          {/each}
+        </div>
       </nav>
       <article>
         <section id="install">
           <h2>{chapters[0][1]}</h2>
+          <Install {lang} oncopied={() => patrol?.strike()} />
           <p>
             {t(
               "Zweihander is a read-only security auditor for developers. On Linux, download the archive for x86_64 or aarch64. Check the archive against SHA256SUMS, extract it, and place zwei on your PATH.",
@@ -50,14 +125,14 @@
               "Di macOS atau untuk kompilasi dari sumber, gunakan Cargo.",
             )}
           </p>
-          <Command {lang} command={install} />
+          <Command oncopied={() => patrol?.strike()} {lang} command={install} />
           <p>
             {t(
               "Run this in your repository to open the terminal UI.",
               "Jalankan dari dalam repositori untuk membuka antarmuka terminal.",
             )}
           </p>
-          <Command {lang} command={"zwei"} />
+          <Command oncopied={() => patrol?.strike()} {lang} command={"zwei"} />
           <h3 id="windows">Windows (x86_64)</h3>
           <p>
             {t(
@@ -75,14 +150,22 @@
             )}
             <a href={release}>{t("Release files", "Berkas rilis")} ↗</a>
           </p>
-          <Command {lang} command={"Get-FileHash .\\" + windowsArchive} />
+          <Command
+            oncopied={() => patrol?.strike()}
+            {lang}
+            command={"Get-FileHash .\\" + windowsArchive}
+          />
           <p>
             {t(
               "From the extracted folder, pass your project path to zwei.exe. The executable is unsigned, so Windows SmartScreen may show a warning.",
               "Dari folder hasil ekstraksi, berikan path proyek ke zwei.exe. Berkas ini belum ditandatangani secara digital sehingga Windows SmartScreen dapat menampilkan peringatan.",
             )}
           </p>
-          <Command {lang} command={'.\\zwei.exe code "C:\\path\\to\\repo"'} />
+          <Command
+            oncopied={() => patrol?.strike()}
+            {lang}
+            command={'.\\zwei.exe code "C:\\path\\to\\repo"'}
+          />
         </section>
         <section id="code">
           <h2>{chapters[1][1]}</h2>
@@ -92,23 +175,22 @@
               "Periksa proyek saat ini untuk menemukan secret yang masuk ke repositori, konfigurasi berisiko, dan kunci server pada kode klien. Ganti titik dengan lokasi proyek lain bila perlu.",
             )}
           </p>
-          <Command {lang} command={"zwei code ."} />
+          <Command
+            oncopied={() => patrol?.strike()}
+            {lang}
+            command={"zwei code ."}
+          />
           <p>
             {t(
               "Review sandbox permissions, approval settings, MCP servers and hooks for the current user’s Coding Agents.",
               "Tinjau izin sandbox, pengaturan persetujuan, server MCP, dan hook Coding Agent milik pengguna saat ini.",
             )}
           </p>
-          <Command {lang} command={"zwei coding-agents"} />
-          <p>
-            {t(
-              "The separate browser scanner runs Code checks on a local folder or ZIP. Coding Agents and Host require the CLI. Web audits of deployed apps are planned.",
-              "Scanner browser terpisah menjalankan pemeriksaan Code untuk folder lokal atau ZIP. Coding Agents dan Host memerlukan CLI. Audit Web untuk aplikasi yang sudah di-deploy masih direncanakan.",
-            )}
-          </p>
-          <a href={scanner}>
-            {t("Open browser scanner", "Buka scanner browser")} ↗
-          </a>
+          <Command
+            oncopied={() => patrol?.strike()}
+            {lang}
+            command={"zwei coding-agents"}
+          />
         </section>
         <section id="host">
           <h2>{chapters[2][1]}</h2>
@@ -119,6 +201,7 @@
             )}
           </p>
           <Command
+            oncopied={() => patrol?.strike()}
             {lang}
             command={"sudo install -o root -g root -m 0755 zwei-host /usr/local/bin/"}
           />
@@ -128,7 +211,11 @@
               "Jalankan sebagai pengguna biasa. CLI meminta sudo sebelum membuka TUI. Tambahkan --no-sudo untuk menjalankan tanpa root. Pemeriksaan yang membutuhkan akses lebih tinggi akan dilewati.",
             )}
           </p>
-          <Command {lang} command={"zwei host"} />
+          <Command
+            oncopied={() => patrol?.strike()}
+            {lang}
+            command={"zwei host"}
+          />
           <p>
             {t(
               "Host checks include SSH settings, listening services, firewall configuration and file permissions.",
@@ -190,6 +277,9 @@
             )}
           </p>
         </section>
+        <a href="#install">
+          {t("Back to installation", "Kembali ke instalasi")} ↑
+        </a>
       </article>
     </div>
   </main>

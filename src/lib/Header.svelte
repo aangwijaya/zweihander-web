@@ -27,19 +27,33 @@
         )
       : overviewCopy(lang),
   );
-  const image = $derived(origin + "/share/zweihander-museum-" + lang + ".jpg");
+  const image = $derived(origin + "/share/zweihander-patrol-" + lang + ".jpg");
   const imageAlt = $derived(
     t(
-      "Zweihander — Security audits. Offline. A silver sword stands under a warm spotlight.",
-      "Zweihander — Audit keamanan. Offline. Pedang perak berdiri di bawah sorot cahaya hangat.",
+      "Zweihander — Security audits. Offline. A knight rests on a sword on a moonlit bridge.",
+      "Zweihander — Audit keamanan. Offline. Ksatria bertumpu pada pedang di jembatan yang diterangi bulan.",
     ),
   );
+  let active = $state("overview");
+  function track() {
+    hash = location.hash;
+    if (manual) return;
+    const limit = Math.min(240, innerHeight * 0.35);
+    const demo = document.getElementById("demo");
+    active =
+      demo && demo.getBoundingClientRect().top <= limit ? "demo" : "overview";
+    if (
+      scrollY > 0 &&
+      innerHeight + scrollY >= document.documentElement.scrollHeight - 2
+    )
+      active = "demo";
+  }
   let hash = $state("");
   function update() {
     hash = location.hash;
   }
   onMount(() => {
-    update();
+    track();
     document.documentElement.lang = lang;
   });
   const query = $derived(
@@ -49,7 +63,7 @@
   );
 </script>
 
-<svelte:window onhashchange={update} />
+<svelte:window onhashchange={update} onscroll={track} onresize={track} />
 <svelte:head>
   <title>{title}</title>
   <meta name="description" content={description} />
@@ -73,24 +87,44 @@
 </svelte:head>
 <header>
   <a class="brand" href={(manual ? home : "") + "#overview"}>
-    Zweihander
+    <svg
+      viewBox="0 0 24 32"
+      fill="currentColor"
+      aria-hidden="true"
+      shape-rendering="crispEdges"
+    >
+      <path
+        d="M10 1h4v3h-1v6h-2V4h-1zM9 12h6v14h-1v2h-1v2h-2v-2h-1v-2H9z"
+      /><path fill="#e4002b" d="M4 9h16v2h2v3h-3v-2H5v2H2v-3h2z" />
+    </svg>Zweihander
   </a>
-  <a href={(manual ? home : "") + "#demo"}>Demo</a>
-  <a href={manual ? home + "#start" : t("/docs", "/docs-id")}>
-    {#if manual && lang === "en"}
-      <span class="full-label">Getting Started</span>
-      <span class="short-label">Start</span>
-    {:else}
-      {manual ? "Mulai" : t("Docs", "Panduan")}
-    {/if}
-  </a>
-  <a
-    class="language"
-    data-sveltekit-reload
-    hreflang={t("id", "en")}
-    aria-label={t("Bahasa Indonesia", "English")}
-    href={other + query + hash}
-  >
-    {t("ID", "EN")}
-  </a>
+  <nav>
+    <a
+      class:active={!manual && active === "overview"}
+      href={(manual ? home : "") + "#start"}
+    >
+      <small>01</small>{t("Install", "Instalasi")}
+    </a>
+    <a
+      class:active={!manual && active === "demo"}
+      href={(manual ? home : "") + "#demo"}
+    >
+      <small>02</small>Demo
+    </a>
+    <a
+      class:active={manual}
+      href={manual ? "#install" : t("/docs", "/docs-id")}
+    >
+      {t("Docs", "Panduan")}
+    </a>
+    <a
+      class="language"
+      data-sveltekit-reload
+      hreflang={t("id", "en")}
+      aria-label={t("Bahasa Indonesia", "English")}
+      href={other + query + hash}
+    >
+      {t("ID", "EN")}
+    </a>
+  </nav>
 </header>

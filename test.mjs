@@ -145,7 +145,7 @@ for (const name of html) {
   test(name + " prerenders a localized share card", () => {
     const path = name === "index.html" ? "/" : "/" + name.slice(0, -5);
     const lang = path.endsWith("id") ? "id" : "en";
-    const image = "share/zweihander-museum-" + lang + ".jpg";
+    const image = "share/zweihander-patrol-" + lang + ".jpg";
     const head = page.split("</head>")[0];
     const meta = Object.fromEntries(
       Array.from(
@@ -195,7 +195,10 @@ for (const name of html) {
                 "/zwei-" +
                 product.tag +
                 "-x86_64-pc-windows-msvc.zip",
-              "https://aangwijaya.github.io/zweihander/",
+              ...["x86_64", "aarch64"].map(
+                (arch) =>
+                  `https://github.com/aangwijaya/zweihander/releases/download/${product.tag}/zwei-${product.tag}-${arch}-unknown-linux-musl.tar.gz`,
+              ),
             ].includes(target),
         );
         continue;
@@ -216,7 +219,10 @@ test("all four pages display and install the same product release", () => {
     const page = read(file).replace(/<!--[\s\S]*?-->/g, "");
     assert.ok(page.includes(`href="${productRelease}"`), file);
     assert.ok(page.includes(`Zweihander ${product.tag}`), file);
-    assert.ok(page.includes(`--tag ${product.tag} zwei-tui`), file);
+    assert.ok(page.includes("install.sh"), file);
+    assert.doesNotMatch(page, /aangwijaya\.github\.io\/zweihander/);
+    if (file.startsWith("docs"))
+      assert.ok(page.includes(`--tag ${product.tag} zwei-tui`), file);
   }
 });
 test("both locales share the same sections and label Web as planned", () => {
@@ -229,7 +235,7 @@ test("both locales share the same sections and label Web as planned", () => {
     assert.ok(home.includes("Web <small>" + planned + "</small>"));
     assert.deepEqual(
       [...home.matchAll(/<section id="(.*?)"/g)].map((m) => m[1]),
-      ["overview", "areas", "demo", "exposure", "start"],
+      ["overview", "start", "areas", "demo", "exposure"],
     );
     const doc = read(lang === "en" ? "docs.html" : "docs-id.html");
     for (const cmd of ["zwei code .", "zwei coding-agents", "zwei host"])
@@ -341,4 +347,28 @@ test("button hover underlines exclude the terminal grid", () => {
   const css = source("app.css");
   assert.ok(css.includes("button:enabled:not(.screen):hover"));
   assert.doesNotMatch(css, /button(:enabled)?:hover/);
+});
+
+test("pixel layout uses a shared patrol and native page scrolling", () => {
+  for (const file of html) {
+    const page = read(file);
+    assert.match(page, /<canvas class="patrol"/);
+    assert.doesNotMatch(page, /tour-panels|class="sanctuary"/);
+  }
+  assert.doesNotMatch(source("lib/Tour.svelte"), /onwheel|ontouchmove/);
+  assert.match(source("lib/patrol.js"), /prefers-reduced-motion: reduce/);
+});
+
+test("all installations show a platform picker, a copy action and a direct download", () => {
+  for (const file of html) {
+    const page = read(file).replace(/<!--[\s\S]*?-->/g, "");
+    for (const name of ["Linux x64", "Linux ARM64", "Windows x64", "macOS"])
+      assert.ok(page.includes(name), file);
+    assert.match(page, /class="copy-btn"/);
+    assert.ok(
+      page.includes(`zwei-${product.tag}-x86_64-unknown-linux-musl.tar.gz`),
+    );
+    assert.match(page, /style-src-attr 'unsafe-hashes' 'sha256-/);
+    if (!file.startsWith("docs")) assert.match(page, /class="story"/);
+  }
 });
