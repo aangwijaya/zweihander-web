@@ -1,0 +1,1599 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-bH8fGDgqSRszXfttNsa6gSZWjCO59XFSNCtfmKnSDgY='; base-uri 'none'; form-action 'none'">
+<title>Zweihander · Crossing</title>
+<style>
+:root {
+  color-scheme: dark;
+  --fog: #a0a0a0;
+  --edge: #484848;
+  --red: #e4002b;
+  --arrow: #ff5466;
+  --terminal-accent: #ff4766;
+  --pad: clamp(18px, 3.5vw, 80px);
+  font:
+    400 16px/1.42 Inter,
+    "Segoe UI",
+    Arial,
+    sans-serif;
+  background: black;
+  color: white;
+}
+* {
+  box-sizing: border-box;
+}
+}
+.status {
+  font:
+    13px/1.4 Consolas,
+    monospace;
+  color: var(--fog);
+  margin-top: 8px;
+}
+
+#zwkeys {
+  --terminal-surface: #080808;
+  --terminal-text: #efefef;
+  --terminal-muted: #aaa;
+  --terminal-line: #666;
+  --terminal-badge: #dedede;
+  --terminal-selection: #232323;
+  --terminal-highlight: #343434;
+}
+#zwkeys .zt {
+  container-type: inline-size;
+  max-width: 100%;
+  min-width: 0;
+}
+#zwkeys .window {
+  overflow-x: auto;
+  background: var(--terminal-surface);
+  scrollbar-color: #555 #101010;
+  color: var(--terminal-text);
+  touch-action: pan-x pan-y;
+}
+#zwkeys .screen {
+  display: block;
+  width: max-content;
+  box-sizing: content-box;
+  margin: auto;
+  padding: 6px 0;
+  white-space: pre;
+  font:
+    400 clamp(11px, var(--fs), 17px) / 1.18 Consolas,
+    "Liberation Mono",
+    "Courier New",
+    monospace;
+  font-variant-ligatures: none;
+  letter-spacing: 0;
+  text-transform: none;
+  direction: ltr;
+  background: var(--terminal-surface);
+  color: var(--terminal-text);
+  border: 0;
+  text-align: left;
+  cursor: default;
+}
+#zwkeys .screen:focus-visible {
+  outline: 1px dashed var(--terminal-muted);
+  outline-offset: -1px;
+}
+#zwkeys .screen span {
+  font: inherit;
+}
+#zwkeys .screen .d {
+  color: var(--terminal-muted);
+}
+#zwkeys .screen .l {
+  color: var(--terminal-line);
+}
+#zwkeys .screen .b {
+  color: white;
+  font-weight: bold;
+}
+#zwkeys .screen .a {
+  background: var(--terminal-badge);
+  color: var(--terminal-surface);
+  font-weight: bold;
+}
+#zwkeys .screen .s {
+  background: var(--terminal-selection);
+  color: white;
+}
+#zwkeys .screen .r {
+  background: var(--red);
+  color: #fff;
+  font-weight: bold;
+}
+#zwkeys .screen .m {
+  color: var(--terminal-accent);
+}
+#zwkeys .screen .k {
+  background: var(--terminal-highlight);
+  color: #fff;
+}
+#zwkeys .scrline {
+  display: block;
+  height: 1.18em;
+}
+#zwkeys .screen [data-hit] {
+  cursor: pointer;
+}
+#zwkeys .screen [data-hit]:hover {
+  background-color: var(--terminal-highlight);
+  color: white;
+}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:auto;max-width:1020px;padding:0 5%;box-sizing:content-box}
+a{color:inherit;text-decoration:none}button,select,input{font:inherit;background:black;color:white;border:1px solid #444;padding:6px 10px;cursor:pointer}
+header,nav,.row,.toolbar,footer,.keys{display:flex;align-items:center;gap:20px}
+header,footer,.row{justify-content:space-between}
+header{position:sticky;top:0;background:#000;z-index:2;border-bottom:1px solid #292929;height:74px}
+strong{font-size:21px;letter-spacing:-1px;font-weight:600}
+strong:before{content:"";display:inline-block;width:8px;height:8px;background:var(--red);margin-right:10px;box-shadow:4px -4px #820017}
+nav a,footer,.row,small,.toolbar,.keys,aside{font:13px/1.5 Consolas,monospace}
+nav a{color:#aaa;position:relative;padding:8px 0}
+small{color:#888;margin-right:7px;font-size:11px}
+nav a.active{color:white}
+.active:after{content:"";height:2px;background:var(--red);position:absolute;bottom:0;left:0;right:0;animation:draw .28s steps(6);transform-origin:left}
+@keyframes draw{from{transform:scaleX(0)}}
+main{text-align:center;padding:clamp(36px,6vh,80px) 0 48px}
+h1,h2{font:normal clamp(34px,7vw,88px)/1 Georgia,serif;letter-spacing:-.06em;margin:0}
+i span,b{display:inline-block}
+i:hover span,i.play span{animation:hop .42s steps(5) calc(var(--i)*45ms)}
+@keyframes hop{50%{transform:translateY(-.11em)}}
+canvas{display:block;width:min(100%,clamp(420px,69vh,670px));height:auto;margin:4px auto;image-rendering:pixelated}
+p{color:#b2b2b2;max-width:580px;margin:0 auto 24px;font-size:clamp(15px,1.6vw,18px);line-height:1.55;text-wrap:balance}
+main a{display:inline-block;margin:0 12px;border-bottom:1px solid #666;padding-bottom:4px}
+b{font-weight:400;transition:transform .2s steps(3)}
+a:hover,button:hover{color:#ff5466}
+a:hover b{transform:translate(3px,-3px)}
+a[href^="#"]:hover b{transform:translateY(4px)}
+.row,footer{padding:22px 0;border-top:1px solid #333}
+h2{font-size:36px}
+.row span,footer,aside{color:#aaa}
+.toolbar,.keys{flex-wrap:wrap;gap:8px;margin:12px 0}
+.toolbar a{margin-left:auto}
+input{min-width:0;width:160px;cursor:text}
+section{height:auto}
+.keys button{min-width:32px;padding:4px 7px}
+aside{margin:22px 0 38px;border-left:2px solid var(--red);padding-left:14px}
+footer{flex-wrap:wrap}
+@media(max-width:640px){header{height:60px}nav{gap:9px;font-size:12px}nav a{font-size:12px}small{display:none}strong{font-size:17px}main a{font-size:14px;margin:0 6px}h1{font-size:8vw}h2{font-size:28px}.toolbar a{margin:0}.row span{font-size:11px}.keys{gap:4px}section{height:auto}footer{gap:10px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+body{max-width:1100px;padding:0 5%}
+header{height:68px;z-index:5}
+strong:before{display:none}
+strong{display:flex;align-items:center;gap:10px}
+strong svg{width:22px;height:30px}
+nav{gap:26px}
+main{text-align:center;padding:clamp(28px,5vh,62px) 0 0}
+h1{font-size:clamp(44px,7.2vw,96px);line-height:1.06;margin:0 0 16px}
+h1 i{white-space:nowrap}
+p{font-size:clamp(15px,1.4vw,18px);max-width:680px;margin:0 auto 26px;line-height:1.5}
+main a,main a:first-child{margin:0;border:0;padding:0}
+.install{width:min(100%,840px);margin:32px auto 0;text-align:left}
+.console{background:#0b0b0b;border:1px solid #333}
+.picker,.picker label,.shell,.fine,.fine a,#copy{display:flex;align-items:center}
+.picker,.fine{justify-content:space-between;gap:10px}
+.picker{padding:7px 10px 7px 18px;border-bottom:1px solid #292929;background:#111}
+.picker label{gap:8px;font-size:14px;color:#aaa}
+.picker select{background:#111;color:white;border:0;padding:8px 3px;font:600 14px "Segoe UI",Arial,sans-serif}
+#copy{gap:8px;justify-content:center;min-width:90px;min-height:36px;padding:6px 12px;background:#eee;color:#080808;border:0;font:600 14px "Segoe UI",Arial,sans-serif;clip-path:polygon(4px 0,100% 0,100% calc(100% - 4px),calc(100% - 4px) 100%,0 100%,0 4px)}
+#copy:before{content:"";width:8px;height:9px;border:1.5px solid;box-shadow:-3px -3px 0 -1px #eee,-3px -3px 0 0;margin:3px 1px 0 3px}
+#copy:hover{background:white;box-shadow:inset 0 -3px #e4002b}
+#copy:focus-visible{box-shadow:inset 0 0 0 3px #ff355a}
+#copy:active{transform:translateY(1px)}
+.shell{align-items:baseline;gap:10px;padding:18px;font:14px/1.65 Consolas,"Liberation Mono",monospace}
+#prompt{color:#ff355a;font-weight:bold;user-select:none}
+.shell code{min-width:0;font:inherit;color:#eee;overflow-wrap:anywhere;text-wrap:balance}
+.fine{color:#aaa;font:13px/1.5 "Segoe UI",Arial,sans-serif;flex-wrap:wrap;padding-top:5px}
+.fine code{color:#eee}
+.fine a{color:#ccc;gap:6px;min-height:36px;font-size:13px}
+.fine a:hover{color:#fff;text-decoration:underline;text-underline-offset:4px}
+.download b{color:#ccc;font:16px Consolas,monospace}
+@media(max-width:640px){
+.install{margin-top:22px}
+.picker{padding:6px 7px 6px 12px}.picker label{gap:3px;font-size:13px}
+#copy{min-width:78px;min-height:40px;font-size:13px}
+.shell{padding:14px 12px;gap:7px;font-size:13px}
+.fine{gap:0 6px;font-size:12px}.fine a{min-height:40px;font-size:12px}
+}
+@media(max-width:375px){.fine{justify-content:center;flex-direction:column;padding-top:10px}.shell{font-size:12px}}
+.art{overflow:hidden;display:block;background:none;border:0;padding:0;width:100%;position:relative;margin:15px 0 0;outline-offset:-4px}
+.art canvas{width:100%;min-width:710px;margin:0;position:relative;left:50%;transform:translateX(-50%);animation:open 1s steps(20) both}
+@keyframes open{from{clip-path:inset(0 50%)}to{clip-path:inset(0)}}
+.hint{display:block;color:#aaa;letter-spacing:.1em;text-transform:uppercase;font:11px/1.4 Consolas,monospace;padding:0 0 24px}
+.art:hover .hint{color:white}
+.story{border-top:1px solid #393939;display:flex}
+.story button{flex:1;font:13px Consolas,monospace;background:none;color:#aaa;border:0;position:relative;padding:17px 0}
+.story button span{color:#777;margin-right:10px}
+.story button[aria-pressed=true]{color:white}
+.story button[aria-pressed=true] span,.story button:hover{color:#ff4766}
+.story button[aria-pressed=true]:before{position:absolute;content:"";left:0;top:-2px;background:#e4002b;height:3px;width:100%;animation:draw .32s steps(16);transform-origin:left}
+.readout{text-align:center;background:#0d0d0d;padding:16px 10px;margin-bottom:40px}
+.readout h3{margin:0 0 6px;font-weight:500;font-size:18px}
+.readout div{font:14px/1.5 Consolas,monospace;color:#bbb;overflow-wrap:anywhere}
+.enter>*{animation:rise .32s steps(7)}
+@keyframes rise{from{opacity:0;transform:translateY(6px)}}
+@media(max-width:640px){
+header{height:58px}strong{font-size:16px;gap:5px}strong svg{width:16px}nav{gap:10px}
+h1{font-size:11.8vw;line-height:1.02}h1 i{display:block}p{font-size:15px;margin-bottom:20px}
+.story button{font-size:12px}.story button span{display:block;margin:0 0 5px}.readout div{font-size:12px}.hint{padding-bottom:15px}
+}
+@media(prefers-reduced-motion:reduce){*::before,*::after{animation:none!important}}</style>
+<body id="top">
+<header><a href="#top"><strong><svg viewBox="0 0 24 32" fill="currentColor" aria-hidden="true" shape-rendering="crispEdges"><path d="M10 1h4v3h-1v6h-2V4h-1zM9 12h6v14h-1v2h-1v2h-2v-2h-1v-2H9z"/><path fill="#e4002b" d="M4 9h16v2h2v3h-3v-2H5v2H2v-3h2z"/></svg>Zweihander</strong></a><nav><a class="active" href="#top"><small>01</small>Install</a><a href="#demo"><small>02</small>Demo</a><a href="https://zweihander.wijayasakti.workers.dev/docs">Docs <b>↗</b></a></nav></header>
+<main><h1>Security audits. <i>Offline.</i></h1>
+<p>Find leaked secrets and risky settings in your code, Coding Agents, and Linux servers. No uploads. Zero network traffic by default.</p>
+<div class="install" id="install">
+<div class="console">
+<div class="picker"><label>Install on <select id="platform"><option value="linux">Linux x64</option><option value="arm">Linux ARM64</option><option value="win">Windows x64</option><option value="mac">macOS</option></select></label><button type="button" id="copy" aria-live="polite">Copy</button></div>
+<div class="shell"><span id="prompt" aria-hidden="true">$</span><code id="command"></code></div>
+</div>
+<div class="fine"><span id="note"></span><a class="download"><b aria-hidden="true">↓</b><span>Download</span></a></div>
+</div>
+<button class="art" aria-label="Show next step of the simulated Finding"><canvas width="850" height="192" aria-hidden="true"></canvas><span class="hint">Tap the knight · Explore a sample Finding →</span></button></main>
+<div class="story" role="group" aria-label="Simulated Finding walkthrough">
+<button aria-pressed="true"><span>01</span>Finding</button><button aria-pressed="false"><span>02</span>Exposure</button><button aria-pressed="false"><span>03</span>Next step</button></div>
+<div class="readout" aria-live="polite"><h3></h3><div></div></div>
+<div class="row" id="demo"><h2>Audit demo</h2><span>Simulated report</span></div>
+<section><div id="zwkeys">
+<div class="toolbar"><label>Sample <select data-area><option value="Both">Code + Host</option><option>Code</option><option>Host</option></select></label><input type="search" data-query placeholder="/ Search Findings" aria-label="Search Findings"><a href="#access">Who has access? ↓</a></div>
+<div class="zt"><div class="window"><button class="screen" aria-label="Zweihander TUI"></button></div></div><dl hidden id="terminal-summary"></dl>
+<div class="keys"><button data-key="←">←</button><button data-key="↑">↑</button><button data-key="↓">↓</button><button data-key="→">→</button><button data-key="Enter">Enter</button><button data-key="Esc">Esc</button><button data-key="f">f</button><button data-key="?">?</button></div><div class="status" data-status></div></div></section>
+<aside id="access"></aside>
+<footer><a href="https://github.com/aangwijaya/zweihander/releases">v0.3.0 · Releases <b>↗</b></a><a href="https://github.com/aangwijaya/zweihander">GitHub <b>↗</b></a><a href="#top">Back to top ↑</a></footer>
+<script>const productTag="v0.3.0";
+
+function initTerminal(root, idLocale, onFinding) {
+  const q = (s) => root.querySelector(s),
+    all = (s) => [...root.querySelectorAll(s)],
+    area = q("[data-area]"),
+    search = q("[data-query]"),
+    screen = q(".screen");
+  const data = {
+    Code: [
+      [
+        "Key in browser bundle",
+        "internet",
+        ".env.production:8",
+        "NEXT_PUBLIC_API_KEY=EXAMPLE••••",
+        "Anyone can download the public app’s JavaScript and read this server key.",
+        "Rotate the key and keep its replacement on the server.",
+        "Public app",
+      ],
+      [
+        "Published source map",
+        "internet",
+        "public/app.js.map",
+        "app.js.map",
+        "This public source map includes the app’s original source files.",
+        "Remove the map from the public build.",
+        "Public app",
+      ],
+      [
+        "Committed .env file",
+        "repo",
+        "config/.env:3",
+        "TOKEN=FAKE••••",
+        "Anyone with access to this private repository can read the committed token.",
+        "Rotate the token and remove the file from version control.",
+        "Repo readers",
+      ],
+      [
+        "Token in MCP config",
+        "repo",
+        ".mcp.json:12",
+        "Authorization: Bearer EXAMPLE••••",
+        "The MCP configuration includes a token visible to readers of this private repository.",
+        "Rotate the token and supply it outside version control.",
+        "Repo readers",
+      ],
+    ],
+    Host: [
+      [
+        "Redis on the network",
+        "network",
+        "redis.conf",
+        "bind 0.0.0.0",
+        "Clients on this internal network can reach the Redis port.",
+        "Restrict the listener to the interfaces that need it.",
+        "Internal clients",
+      ],
+      [
+        "Database listener",
+        "network",
+        "postgresql.conf",
+        "listen_addresses = '*'",
+        "The database accepts connections from this private network. Access to data still requires authentication.",
+        "Limit the listener to the required interfaces.",
+        "Internal clients",
+      ],
+      [
+        "Readable .env file",
+        "local",
+        "/srv/app/.env",
+        "-rw-r--r--   .env",
+        "Other users signed in to this server can read the app’s environment file.",
+        "Limit read access to the accounts that need it.",
+        "Local users",
+      ],
+      [
+        "App running as root",
+        "local",
+        "app.service",
+        "User=root",
+        "The local service runs with root privileges. A process running as the service inherits them.",
+        "Use a dedicated service account with limited permissions.",
+        "Local process",
+      ],
+    ],
+  };
+  data.Code.splice(
+    2,
+    0,
+    [
+      "Public debug output",
+      "internet",
+      "config/app.env:5",
+      "DEBUG=true",
+      "This public deployment returns diagnostic details in error responses.",
+      "Disable debug output in production.",
+      "Public app",
+    ],
+    [
+      "Public client token",
+      "internet",
+      "client/.env:4",
+      "VITE_SERVER_TOKEN=FAKE••••",
+      "A server token appears in the public client build.",
+      "Rotate the token and move the operation to the server.",
+      "Public app",
+    ],
+  );
+  data.Code.push(
+    [
+      "Shell on project open",
+      "repo",
+      ".vscode/tasks.json:16",
+      "runOn: folderOpen",
+      "A contributor can change a task that runs when a trusted workspace opens.",
+      "Review automatic tasks before trusting a workspace.",
+      "Repo contributor",
+    ],
+    [
+      "Unsafe model output",
+      "content",
+      "src/render.ts:42",
+      "innerHTML = modelOutput",
+      "Untrusted content can influence model output inserted as HTML.",
+      "Render text or sanitize HTML before display.",
+      "Content author",
+    ],
+  );
+  data.Host.splice(
+    2,
+    0,
+    [
+      "Admin port exposed",
+      "network",
+      "admin.conf",
+      "listen 0.0.0.0:8080",
+      "Internal clients can reach the administration panel.",
+      "Restrict access to the management network.",
+      "Internal clients",
+    ],
+    [
+      "SSH root login",
+      "network",
+      "sshd_config:12",
+      "PermitRootLogin yes",
+      "This SSH service permits direct root login from the private network with valid credentials.",
+      "Review privileged access and use named accounts.",
+      "Internal clients",
+    ],
+  );
+  data.Host.push(
+    [
+      "Readable private key",
+      "local",
+      "/srv/app/deploy.key",
+      "-rw-r--r--   deploy.key",
+      "Other local users can read the deployment key.",
+      "Restrict file access and rotate the key.",
+      "Local users",
+    ],
+    [
+      "Writable system path",
+      "local",
+      "/etc/example.d",
+      "drwxrwxrwx   example.d",
+      "Local users can modify this configuration directory.",
+      "Review ownership and remove unnecessary write access.",
+      "Local users",
+    ],
+  );
+  const attrs = {
+    Code: [
+      "High|Client exposure",
+      "Low|Config",
+      "Medium|Config",
+      "High|Client exposure",
+      "High|Secrets",
+      "High|AI leak",
+      "Medium|AI leak",
+      "Medium|LLM App",
+    ],
+    Host: [
+      "High|Network",
+      "Medium|Network",
+      "High|Network",
+      "Medium|SSH",
+      "High|Deploy",
+      "Medium|Deploy",
+      "High|Deploy",
+      "High|Filesystem",
+    ],
+  };
+  for (const a of Object.keys(data))
+    data[a].forEach((x, i) => x.push(...attrs[a][i].split("|")));
+
+  const requested = Number(new URLSearchParams(location.search).get("finding"));
+  let sel =
+      Number.isInteger(requested) && requested >= 0 && requested < 16
+        ? requested
+        : 0,
+    view = "All",
+    panel = 1,
+    mode = "",
+    menu = 0,
+    open = { Code: true, Host: true },
+    filters = [0, 0, 0, 0],
+    notice = "";
+  const sev = ["Info", "Low", "Medium", "High", "Critical"],
+    conf = ["Low", "Medium", "High", "Confirmed"];
+  // All evidence and report metadata are synthetic. Keep terminal labels and shortcuts familiar.
+
+  const t = (en, id) => (idLocale ? id : en);
+  if (idLocale) {
+    const translations = [
+      [
+        "Kunci di browser",
+        "Siapa pun bisa mengunduh JavaScript aplikasi publik ini dan membaca kunci server.",
+        "Rotasi kunci dan simpan penggantinya di server.",
+      ],
+      [
+        "Source map publik",
+        "Source map publik memuat kode sumber asli aplikasi.",
+        "Hapus source map dari build publik.",
+      ],
+      [
+        "Debug di produksi",
+        "Aplikasi publik ini menampilkan detail diagnostik saat terjadi kesalahan.",
+        "Matikan debug di produksi.",
+      ],
+      [
+        "Token di klien",
+        "Token server terlihat di build klien publik.",
+        "Rotasi token dan pindahkan operasi ke server.",
+      ],
+      [
+        "Berkas .env di repo",
+        "Kontributor repositori dapat mengakses token yang tersimpan di sini.",
+        "Rotasi token dan keluarkan berkas dari kontrol versi.",
+      ],
+      [
+        "Token di konfigurasi MCP",
+        "Kontributor repo bisa melihat token di konfigurasi MCP.",
+        "Rotasi token dan simpan di luar repositori.",
+      ],
+      [
+        "Shell saat proyek dibuka",
+        "Kontributor bisa mengubah tugas otomatis saat workspace tepercaya dibuka.",
+        "Tinjau tugas otomatis sebelum memercayai workspace.",
+      ],
+      [
+        "Output model tanpa filter",
+        "Konten luar bisa memengaruhi output model yang dimasukkan sebagai HTML.",
+        "Tampilkan teks atau sanitasi HTML terlebih dahulu.",
+      ],
+      [
+        "Redis di jaringan",
+        "Klien di jaringan internal bisa menjangkau port Redis.",
+        "Batasi akses ke antarmuka yang diperlukan.",
+      ],
+      [
+        "Akses basis data",
+        "Basis data menerima koneksi jaringan privat. Akses data tetap memerlukan autentikasi.",
+        "Batasi antarmuka yang menerima koneksi.",
+      ],
+      [
+        "Port admin terbuka",
+        "Klien internal dapat menjangkau panel admin.",
+        "Batasi akses ke jaringan pengelola.",
+      ],
+      [
+        "Login root lewat SSH",
+        "SSH menerima login root dengan kredensial valid dari jaringan privat.",
+        "Tinjau akses khusus dan gunakan akun individu.",
+      ],
+      [
+        "Akses berkas .env",
+        "Pengguna lain di server ini bisa membaca berkas lingkungan aplikasi.",
+        "Batasi izin baca sesuai kebutuhan akun.",
+      ],
+      [
+        "Aplikasi sebagai root",
+        "Proses layanan lokal ini mewarisi hak akses root.",
+        "Gunakan akun layanan dengan hak akses terbatas.",
+      ],
+      [
+        "Kunci privat terbaca",
+        "Pengguna lokal lain bisa membaca kunci deployment.",
+        "Batasi akses berkas dan rotasi kunci.",
+      ],
+      [
+        "Direktori bisa ditulis",
+        "Pengguna lokal bisa mengubah direktori konfigurasi ini.",
+        "Periksa kepemilikan dan batasi akses tulis.",
+      ],
+    ];
+    [...data.Code, ...data.Host].forEach((x, i) => {
+      [x[0], x[4], x[5]] = translations[i];
+    });
+  }
+
+  for (const a of ["Code", "Host"])
+    data[a].forEach((x, i) => x.push(a, [3, 2, 1, 2, 3, 2, 1, 2][i]));
+  const source = () =>
+    area.value === "Both" ? [...data.Code, ...data.Host] : data[area.value];
+  const outside = (x) => ["repo", "internet", "content"].includes(x[1]);
+  const views = () => [
+    "All",
+    "Outside",
+    "Inside",
+    ...["Code", "Host"]
+      .filter((k) => area.value === k || area.value === "Both")
+      .flatMap((k) => [
+        k,
+        ...(open[k] ? [...new Set(data[k].map((x) => x[8]))] : []),
+      ]),
+  ];
+  const match = (x, v) =>
+    v === "All" ||
+    (v === "Outside"
+      ? outside(x)
+      : v === "Inside"
+        ? !outside(x)
+        : x[8] === v || x[9] === v);
+  const rows = () =>
+    source()
+      .map((x, i) => i)
+      .filter((i) => {
+        const x = source()[i];
+        return (
+          match(x, view) &&
+          sev.indexOf(x[7]) >= filters[0] &&
+          x[10] >= filters[1] &&
+          x.join(" ").toLowerCase().includes(search.value.toLowerCase())
+        );
+      })
+      .sort((a, b) => {
+        let x = source()[a],
+          y = source()[b];
+        return (
+          Number(outside(y)) - Number(outside(x)) ||
+          (filters[3]
+            ? x[9].localeCompare(y[9])
+            : sev.indexOf(y[7]) - sev.indexOf(x[7]))
+        );
+      });
+  const num = (n) => String(n).padStart(2, "0");
+  const summary = q("#terminal-summary");
+  const section = root.closest("section");
+  const terminalWindow = q(".window");
+  let previousSummary = "",
+    previousRows = [];
+  function render() {
+    const width = root.clientWidth;
+    // Reserve the actual toolbar, status, keys and padding before fitting rows.
+    const chrome = root.offsetHeight - terminalWindow.offsetHeight;
+    const available = Math.min(640, Math.max(390, width * .6));
+    let dialogText = "";
+    const ids = rows();
+    if (!ids.includes(sel)) sel = ids[0] ?? -1;
+    // Below 80 columns only the focused panel is shown. Preserve the same keys.
+    const phone = width < 570;
+    const W = phone
+      ? 44
+      : width >= 1250 && innerHeight >= 920
+        ? 160
+        : width >= 820 && innerHeight >= 665
+          ? 120
+          : 80;
+    const H = phone
+      ? Math.min(30, Math.max(23, Math.floor(available / 13)))
+      : W * 0.3;
+    const small = W <= 80,
+      wide = W === 160,
+      items = source(),
+      v = items[sel],
+      pos = ids.indexOf(sel);
+    let cells = Array.from({ length: H }, () =>
+      Array.from({ length: W }, () => [" ", "", ""]),
+    );
+    function put(x, y, t, c = "", hit = "", width = W - x) {
+      t = String(t).replace(/[^ -~─-╿←→↑↓×·•’…−‹›]/gu, "?");
+      if (y < 0 || y >= H || x < 0 || x >= W) return;
+      let s = String(t);
+      if (s.length > width) s = s.slice(0, Math.max(0, width - 1)) + "…";
+      for (let j = 0; j < s.length && j < width && x + j < W; j++)
+        cells[y][x + j] = [s[j], c, hit];
+    }
+    function box(x, y, w, h, title) {
+      put(x, y, "╭" + "─".repeat(w - 2) + "╮", "l");
+      put(x, y + h - 1, "╰" + "─".repeat(w - 2) + "╯", "l");
+      for (let j = 1; j < h - 1; j++) {
+        put(x, y + j, "│", "l");
+        put(x + w - 1, y + j, "│", "l");
+      }
+      put(
+        x + 2,
+        y,
+        " " + title + " ",
+        title.startsWith(["View", "Findings", "Detail"][panel]) ? "a" : "d",
+        "",
+        w - 4,
+      );
+    }
+    function text(x, y, w, str, c = "") {
+      let line = "";
+      for (let word of str.split(" ")) {
+        if (line && line.length + word.length + 1 > w) {
+          put(x, y++, line, c, "", w);
+          line = "";
+        }
+        line += (line ? " " : "") + word;
+      }
+      put(x, y++, line, c, "", w);
+      return y;
+    }
+
+    function cats(x, y, w, h) {
+      box(x, y, w, h, "View");
+      const vals = views(),
+        start = Math.max(0, vals.indexOf(view) - (h - 4));
+      vals.slice(start, start + h - 2).forEach((cat, j) => {
+        let Y = y + 1 + j + (small ? 0 : 1 + Math.floor(j / 4)),
+          id = "cat" + (start + j),
+          style = cat === view ? (panel === 0 ? "a" : "s") : "d",
+          prefix = ["All", "Outside", "Inside"].includes(cat)
+            ? j + start + 1 + " "
+            : cat in open
+              ? open[cat]
+                ? "− "
+                : "+ "
+              : "  ";
+        put(x + 1, Y, (" " + prefix + cat).padEnd(w - 2), style, id, w - 2);
+        put(
+          x + w - 4,
+          Y,
+          num(items.filter((a) => match(a, cat)).length),
+          style,
+          id,
+        );
+      });
+    }
+    function table(x, y, w, h) {
+      box(x, y, w, h, "Findings " + ids.length + "/" + items.length);
+      let cols =
+        w >= 110
+          ? [
+              ["#", 4],
+              ["Sev", 8],
+              ["Exposure", 11],
+              ["Category", 19],
+              ["Finding", 29],
+              ["Location", w - 75],
+            ]
+          : w >= 76
+            ? [
+                ["#", 4],
+                ["Sev", 6],
+                ["Exposure", 10],
+                ["Finding", 26],
+                ["Location", w - 50],
+              ]
+            : w >= 46
+              ? [
+                  ["#", 4],
+                  ["Sev", 5],
+                  ["Exposure", 10],
+                  ["Finding", w - 23],
+                ]
+              : [
+                  ["Sev", 4],
+                  ["Finding", w - 8],
+                ];
+      if (phone)
+        cols = [
+          ["Sev", 6],
+          ["Exposure", 10],
+          ["Finding", w - 20],
+        ];
+      let spacing = h >= 21 ? 2 : 1;
+      const cap = Math.floor((h - 4) / spacing),
+        start = Math.max(
+          0,
+          Math.min(ids.length - cap, pos - Math.floor(cap / 2)),
+        );
+      for (let j = -1; j < Math.min(cap, ids.length - start); j++) {
+        let i = ids[start + j],
+          a = items[i],
+          Y = y + (j < 0 ? 1 : 3 + j * spacing),
+          id = j < 0 ? "" : "row" + i,
+          style = j < 0 ? "d" : i === sel ? "s" : "";
+        if (i === sel && j >= 0) {
+          put(x + 1, Y, " ".repeat(w - 2), "s", id);
+          put(x + 1, Y, ">", panel === 1 ? "r" : "d", id);
+        }
+        let xx = x + 3;
+        for (let [label, len] of cols) {
+          let val =
+            j < 0
+              ? label
+              : {
+                  "#": num(i + 1),
+                  Sev: a[7] === "Medium" ? "MED" : a[7].toUpperCase(),
+                  Exposure: a[1],
+                  Category: a[8],
+                  Finding: a[0],
+                  Location: a[2],
+                }[label];
+          put(
+            xx,
+            Y,
+            val,
+            style || (label === "Finding" ? "" : "d"),
+            id,
+            len - 1,
+          );
+          xx += len;
+        }
+      }
+      if (!ids.length)
+        put(x + 2, y + 3, t("No matches", "Tidak ada hasil"), "d");
+      if (ids.length > cap)
+        put(
+          x + w - 12,
+          y + h - 1,
+          " " + num(pos + 1) + " / " + num(ids.length) + " ",
+          "d",
+        );
+    }
+    function detail(x, y, w, h) {
+      box(x, y, w, h, "Detail " + (v ? num(sel + 1) : ""));
+      if (!v) {
+        put(
+          x + 2,
+          y + 2,
+          t("No matching Findings", "Tidak ada Finding yang sesuai"),
+          "d",
+        );
+        return;
+      }
+      const X = x + 2,
+        T = w - 4;
+      let Y = y + (h > 22 ? 2 : 1);
+      Y = text(X, Y, T, v[0], "b");
+      Y += h > 22 ? 1 : 0;
+      for (const [k, t] of [
+        ["Severity", v[7]],
+        ["Confidence", conf[v[10]]],
+        ["Exposure", v[1]],
+        ["Category", v[8]],
+        ["Location", v[2]],
+      ]) {
+        put(X, Y, k, "d");
+        Y = text(X + 11, Y, T - 11, t);
+      }
+      const gap = h > 30 ? 3 : h > 25 ? 2 : h > 21 ? 1 : 0;
+      Y += gap;
+      put(X, Y++, t("EVIDENCE", "BUKTI"), "d");
+      Y = text(X, Y, T, v[3], "s");
+      Y += gap;
+      put(X, Y++, t("WHO HAS ACCESS?", "SIAPA YANG PUNYA AKSES?"), "d");
+      Y = text(X, Y, T, v[4]);
+      Y += gap;
+      put(X, Y++, t("NEXT STEP", "LANGKAH BERIKUTNYA"), "d");
+      text(X, Y, T, v[5]);
+    }
+    const title = ` ZWEIHANDER ${productTag} `;
+    put(1, 0, title, "a");
+    put(
+      title.length + 3,
+      0,
+      "/  " + (area.value === "Both" ? "Code + Host" : area.value),
+      "d",
+    );
+    const preview = t(
+      "DESIGN PREVIEW  /  SIMULATION",
+      "PRATINJAU DESAIN  /  SIMULASI",
+    );
+    put(W - preview.length - 1, 0, preview, "d");
+    let X = 1;
+    for (const side of ["Outside", "Inside"]) {
+      const a = items.filter((x) => match(x, side));
+      let t =
+        side +
+        " " +
+        num(a.length) +
+        "  " +
+        ["High", "Medium", "Low"]
+          .map(
+            (s, i) =>
+              a.filter((x) => x[7] === s).length +
+              " " +
+              ["high", "med", "low"][i],
+          )
+          .join("  ");
+      put(X, 2, t, "d");
+      X += t.length + 4;
+    }
+    if (!small)
+      put(
+        X + 2,
+        2,
+        "/ " + (search.value.replace(/[^ -~]/g, "?") || t("Search", "Cari")),
+        "d",
+        "search",
+        W - X - 3,
+      );
+    if (phone) {
+      for (let i = 0; i < 4; i++) put(0, i, " ".repeat(W));
+      put(1, 0, title, "a");
+      const simulation = t("SIMULATION", "SIMULASI");
+      put(W - simulation.length - 1, 0, simulation, "d");
+      put(
+        1,
+        2,
+        "Outside " +
+          num(items.filter(outside).length) +
+          "   Inside " +
+          num(items.filter((x) => !outside(x)).length) +
+          t("   / Search", "   / Cari"),
+        "d",
+        "search",
+      );
+      if (panel === 0) cats(0, 4, W, H - 6);
+      if (panel === 1) table(0, 4, W, H - 6);
+      if (panel === 2) detail(0, 4, W, H - 6);
+    } else if (small && panel === 2) detail(0, 4, W, H - 6);
+    else if (small) {
+      cats(0, 4, 23, H - 6);
+      table(23, 4, W - 23, H - 6);
+    } else {
+      const a = wide ? 27 : 24,
+        b = wide ? 73 : 52;
+      cats(0, 4, a, H - 6);
+      table(a, 4, b, H - 6);
+      detail(a + b, 4, W - a - b, H - 6);
+    }
+    let hints =
+      panel === 0
+        ? t(
+            "↑↓ move  → findings  Enter open",
+            "↑↓ pilih  → Findings  Enter buka",
+          )
+        : panel === 1
+          ? t("↑↓ move  ← view  Enter detail", "↑↓ pilih  ← View  Enter detail")
+          : t(
+              "↑↓ scroll  ← findings  Enter popup",
+              "↑↓ gulir  ← Findings  Enter buka",
+            );
+    if (mode === "detail" && v) {
+      for (let j = 4; j < H - 2; j++) put(0, j, " ".repeat(W));
+      detail(phone ? 0 : 3, 4, phone ? W : W - 6, H - 6);
+      hints = t(
+        "n/N next/prev  Esc close  Ctrl+C quit",
+        "n/N maju/mundur  Esc tutup  Ctrl+C keluar",
+      );
+    }
+    if (["help", "export", "filter"].includes(mode)) {
+      const opts =
+        mode === "filter"
+          ? [
+              t("Minimum severity      ‹ ", "Severity minimum      ‹ ") +
+                sev[filters[0]] +
+                " ›",
+              t("Minimum confidence    ‹ ", "Confidence minimum    ‹ ") +
+                conf[filters[1]] +
+                " ›",
+              t("Show passed           ‹ ", "Tampilkan yang lolos  ‹ ") +
+                (filters[2] ? t("Yes", "Ya") : t("No", "Tidak")) +
+                " ›",
+              t("Sort                  ‹ ", "Urutkan               ‹ ") +
+                (filters[3] ? "Area" : "Severity") +
+                " ›",
+              t("Reset filters", "Atur ulang filter"),
+            ]
+          : mode === "export"
+            ? ["Markdown", "JSON"]
+            : [
+                t(
+                  "↑↓ / jk       Move or scroll",
+                  "↑↓ / jk         Pilih atau gulir",
+                ),
+                t("←→ / hl       Switch panel", "←→ / hl         Pindah panel"),
+                t(
+                  "Tab / Shift+Tab  Next / prev panel",
+                  "Tab / Shift+Tab Panel lanjut/balik",
+                ),
+                t(
+                  "PgUp PgDn     Move by page",
+                  "PgUp PgDn       Pindah halaman",
+                ),
+                t("g / G         First / last", "g / G           Awal / akhir"),
+                t(
+                  "1 2 3         All / Outside / Inside",
+                  "1 2 3           All / Outside / Inside",
+                ),
+                t(
+                  "Enter         Detail or toggle Area",
+                  "Enter           Detail atau buka Area",
+                ),
+                t("Esc           Back", "Esc             Kembali"),
+                t(
+                  "/  f  e       Search · filter · export",
+                  "/  f  e       Cari · filter · ekspor",
+                ),
+                t(
+                  "x  r          Edit · rescan",
+                  "x  r          Ubah · pindai ulang",
+                ),
+                t(
+                  "?  q  Ctrl+C  Help · quit",
+                  "?  q  Ctrl+C  Bantuan · keluar",
+                ),
+              ];
+      dialogText = mode === "help" ? opts.join(". ") : opts[menu];
+      const w = Math.min(52, W - 2),
+        h = opts.length + 4,
+        x = (W - w) / 2,
+        y = Math.floor((H - h) / 2);
+      for (let j = y; j < y + h; j++) put(x, j, " ".repeat(w));
+      box(
+        x,
+        y,
+        w,
+        h,
+        {
+          help: t("Help", "Bantuan"),
+          export: t("Export", "Ekspor"),
+          filter: t("Filters", "Filter"),
+        }[mode],
+      );
+      opts.forEach((t, j) =>
+        put(
+          x + 2,
+          y + 2 + j,
+          (" " + t).padEnd(w - 4),
+          mode !== "help" && j === menu ? "a" : "",
+          "opt" + j,
+          w - 4,
+        ),
+      );
+      hints =
+        mode === "filter"
+          ? t("↑↓ select  ←→ change  Esc close", "↑↓ pilih  ←→ ubah  Esc tutup")
+          : mode === "export"
+            ? t(
+                "↑↓ select  Enter export  Esc cancel",
+                "↑↓ pilih  Enter ekspor  Esc batal",
+              )
+            : t("Esc close  Ctrl+C quit", "Esc tutup  Ctrl+C keluar");
+    }
+    if (mode === "search")
+      hints = t(
+        "Enter apply  Esc clear  Ctrl+C quit",
+        "Enter pakai  Esc hapus  Ctrl+C keluar",
+      );
+    if (mode === "quit") {
+      for (let j = 2; j < H; j++) put(0, j, " ".repeat(W));
+      put(2, 4, t("Demo ended.", "Demo selesai."), "b");
+      put(2, 6, t("Restart preview", "Ulangi demo"), "a", "restart");
+      hints = "";
+    }
+    put(
+      1,
+      H - 2,
+      (
+        " " +
+        (mode === "search"
+          ? "/ " + search.value
+          : notice ||
+            view +
+              "  /  " +
+              ids.length +
+              " Findings   " +
+              (search.value ? t("Search: ", "Cari: ") + search.value : ""))
+      ).padEnd(W - 2),
+      "s",
+      "",
+      W - 2,
+    );
+    if (!mode) {
+      let k = 1;
+      for (const [key, label] of [
+        ...(v ? [["x", t("edit", "ubah")]] : []),
+        ["r", t("rescan", "pindai")],
+        ...(area.value === "Host" ? [["R", "sudo"]] : []),
+        ["e", t("export", "ekspor")],
+        ["/", t("search", "cari")],
+        ["f", "filter"],
+        ["?", t("help", "bantu")],
+        ["q", t("quit", "keluar")],
+      ]) {
+        put(k, H - 1, key, "b", key);
+        k += key.length + 1;
+        put(k, H - 1, label, "d", key);
+        k += label.length + (small ? 2 : 4);
+      }
+      put(1, H - 2, " ".repeat(W - 2), "s");
+      put(
+        1,
+        H - 2,
+        phone
+          ? " " + hints
+          : " " +
+              hints +
+              "   " +
+              (notice ||
+                (search.value
+                  ? " / " + search.value
+                  : view + " · " + ids.length + " Findings")),
+        "s",
+        "",
+        W - 2,
+      );
+    } else put(1, H - 1, hints, "d");
+    const panelName =
+      {
+        help: t("Help", "Bantuan"),
+        search: t("Search", "Pencarian"),
+        filter: "Filter",
+        export: t("Export", "Ekspor"),
+        detail: "Detail",
+        quit: t("Demo ended", "Demo selesai"),
+      }[mode] || ["View", "Findings", "Detail"][panel];
+    const status =
+      notice ||
+      (mode === "quit"
+        ? t("Press Enter to restart.", "Tekan Enter untuk memulai lagi.")
+        : panelName + " · " + (v ? v[0] : t("No results", "Tidak ada hasil")));
+    if (q("[data-status]").textContent !== status)
+      q("[data-status]").textContent = status;
+    if (phone && !mode) {
+      put(0, H - 1, " ".repeat(W));
+      let cursor = 1;
+      for (const [key, name] of [
+        ["x", t("edit", "ubah")],
+        ["r", t("scan", "pindai")],
+        ["e", t("export", "ekspor")],
+        ["/", t("find", "cari")],
+        ["f", ""],
+        ["?", ""],
+        ["q", ""],
+      ]) {
+        put(cursor, H - 1, key, "b", key);
+        put(cursor + 1, H - 1, " " + name, "d", key);
+        cursor += name.length + 3;
+      }
+    }
+    if (!v) document.querySelector("#access").textContent=""; if (v) onFinding(
+        v,
+        data.Code.includes(v) ? data.Code.indexOf(v) : 8 + data.Host.indexOf(v),
+      );
+    q(".toolbar a").hidden = !v;
+    screen.setAttribute(
+      "aria-label",
+      `Zweihander ${productTag} · ` +
+        t("Simulation", "Simulasi") +
+        " · " +
+        panelName +
+        " · " +
+        (v ? v[0] + " " + v[1] : "—"),
+    );
+    const fields = dialogText
+      ? [[panelName, dialogText]]
+      : mode === "quit" || !v
+        ? []
+        : [
+            ["Finding", v[0]],
+            ["Severity", v[7]],
+            ["Exposure", v[1]],
+            [t("Location", "Lokasi"), v[2]],
+            [t("Evidence", "Bukti"), v[3]],
+            [t("Who has access?", "Siapa yang punya akses?"), v[4]],
+            [t("Next step", "Langkah berikutnya"), v[5]],
+          ];
+    const description = JSON.stringify(fields);
+    if (description !== previousSummary) {
+      previousSummary = description;
+      summary.replaceChildren(
+        ...fields.flatMap(([name, value]) => {
+          const term = document.createElement("dt"),
+            definition = document.createElement("dd");
+          term.textContent = name;
+          definition.textContent = value;
+          return [term, definition];
+        }),
+      );
+    }
+    for (const [index, row] of cells.entries()) {
+      const prev = previousRows[index];
+      if (
+        prev?.length === W &&
+        row.every(
+          ([ch, style, hit], i) =>
+            ch === prev[i][0] && style === prev[i][1] && hit === prev[i][2],
+        )
+      )
+        continue;
+      const line = document.createElement("span");
+      line.className = "scrline";
+      for (let j = 0; j < W;) {
+        const [, c, id] = row[j];
+        let str = "";
+        do {
+          str += row[j++][0];
+        } while (j < W && row[j][1] === c && row[j][2] === id);
+        const chunk = document.createElement("span");
+        chunk.className = c;
+        if (id) chunk.dataset.hit = id;
+        chunk.textContent = str;
+        line.append(chunk);
+      }
+      line.setAttribute("aria-hidden", "true");
+      const existing = screen.children[index];
+      if (existing) existing.replaceWith(line);
+      else screen.append(line);
+    }
+    screen.style.setProperty(
+      "--fs",
+      Math.min((1.61 * width) / W, available / H / 1.18) + "px",
+    );
+    while (screen.children.length > H) screen.lastElementChild.remove();
+    previousRows = cells;
+  }
+
+  function reset() {
+    sel = 0;
+    view = "All";
+    panel = 1;
+    mode = "";
+    filters = [0, 0, 0, 0];
+    search.value = "";
+    notice = "";
+    open = { Code: true, Host: true };
+  }
+  function act(k) {
+    notice = "";
+    const ids = rows(),
+      vv = views(),
+      a = source()[sel],
+      p = ids.indexOf(sel);
+    const shift = (pos, n) =>
+      Math.min(
+        n - 1,
+        Math.max(
+          0,
+          k === "g"
+            ? 0
+            : k === "G"
+              ? n - 1
+              : pos +
+                ({
+                  ArrowUp: -1,
+                  k: -1,
+                  ArrowDown: 1,
+                  j: 1,
+                  PageUp: -10,
+                  PageDown: 10,
+                  n: 1,
+                  N: -1,
+                }[k] || 0),
+        ),
+      );
+    const left = ["ArrowLeft", "h"].includes(k),
+      right = ["ArrowRight", "l"].includes(k),
+      close = ["Escape", "q"].includes(k),
+      up = ["ArrowUp", "k"].includes(k),
+      down = ["ArrowDown", "j"].includes(k);
+    if (mode === "quit") {
+      if (k === "Enter" || k === "restart") reset();
+    } else if (k === "Ctrl+C") mode = "quit";
+    else if (mode === "help") {
+      if (close || k === "?" || k === "Enter") mode = "";
+    } else if (mode === "detail") {
+      if (close || k === "Enter") mode = "";
+      else if (k === "n" || k === "N") sel = ids[shift(p, ids.length)];
+    } else if (mode === "filter") {
+      if (close || k === "f") mode = "";
+      else if (up || down) menu = shift(menu, 5);
+      else if (left || right || k === "Enter" || k === " ") {
+        if (menu === 4) {
+          filters = [0, 0, 0, 0];
+          search.value = "";
+        } else {
+          const n = [5, 4, 2, 2][menu];
+          filters[menu] = (filters[menu] + n + (left ? -1 : 1)) % n;
+        }
+      }
+    } else if (mode === "export") {
+      if (close || k === "e") mode = "";
+      else if (up || down || left || right || k === "Tab") menu = 1 - menu;
+      else if (k === "Enter") {
+        notice =
+          t("Simulated export · ", "Simulasi ekspor · ") +
+          (menu ? "JSON" : "Markdown");
+        mode = "";
+      }
+    } else if (mode === "search") {
+      if (k === "Escape" || k === "Enter") {
+        if (k === "Escape") search.value = "";
+        mode = "";
+        screen.focus({ preventScroll: true });
+      }
+    } else if (k.startsWith("cat")) {
+      panel = 0;
+      view = vv[+k.slice(3)];
+    } else if (k.startsWith("row")) {
+      panel = 1;
+      sel = +k.slice(3);
+    } else if (k === "q") mode = "quit";
+    else if (k === "?") mode = "help";
+    else if (k === "f" || k === "e") {
+      mode = k === "f" ? "filter" : "export";
+      menu = 0;
+    } else if (k === "/" || k === "search") {
+      mode = "search";
+      search.focus();
+    } else if (k === "x" && a)
+      notice = t("Preview only · ", "Pratinjau · ") + a[2];
+    else if (k === "R" && area.value === "Host")
+      notice = t(
+        "Simulation only · No elevated access",
+        "Simulasi tanpa akses root",
+      );
+    else if (k === "r")
+      notice = t(
+        "Simulated rescan · Sample data only",
+        "Simulasi ulang · Data contoh",
+      );
+    else if (["1", "2", "3"].includes(k)) view = vv[+k - 1];
+    else if (k === "Tab" || k === "BackTab")
+      panel = (panel + (k === "Tab" ? 1 : 2)) % 3;
+    else if (k === "Escape" && search.value) search.value = "";
+    else if (left || k === "Escape") panel = Math.max(0, panel - 1);
+    else if (right) panel = Math.min(2, panel + 1);
+    else if (k === "Enter") {
+      if (panel === 0) {
+        if (view in open) open[view] = !open[view];
+        else panel = 1;
+      } else if (a) mode = "detail";
+    } else if (up || down || ["PageUp", "PageDown", "g", "G"].includes(k)) {
+      if (panel === 0) view = vv[shift(vv.indexOf(view), vv.length)];
+      else if (panel === 1 && ids.length) sel = ids[shift(p, ids.length)];
+    }
+    render();
+  }
+  screen.onclick = (e) => {
+    let id = e.target.dataset.hit;
+    if (id?.startsWith("opt") && ["export", "filter"].includes(mode)) {
+      menu = +id.slice(3);
+      render();
+    } else if (id) act(id);
+  };
+  screen.onkeydown = (e) => {
+    if (e.altKey || e.metaKey || (e.ctrlKey && e.key !== "c")) return;
+    if (e.key === "Tab" && mode !== "") return;
+    if (
+      e.key === "Tab" &&
+      ((e.shiftKey && panel === 0) || (!e.shiftKey && panel === 2)) &&
+      !mode
+    ) {
+      panel = e.shiftKey ? 2 : 0;
+      render();
+      return;
+    }
+    e.preventDefault();
+    act(
+      e.ctrlKey ? "Ctrl+C" : e.key === "Tab" && e.shiftKey ? "BackTab" : e.key,
+    );
+  };
+  all("[data-key]").forEach(
+    (b) =>
+      (b.onclick = () => {
+        screen.focus({ preventScroll: true });
+        act(
+          {
+            "←": "ArrowLeft",
+            "→": "ArrowRight",
+            "↑": "ArrowUp",
+            "↓": "ArrowDown",
+            Esc: "Escape",
+          }[b.dataset.key] || b.dataset.key,
+        );
+      }),
+  );
+  search.onfocus = () => {
+    mode = "search";
+    render();
+  };
+  search.oninput = () => {
+    mode = "search";
+    render();
+  };
+  search.onkeydown = (e) => {
+    if (["Enter", "Escape"].includes(e.key)) {
+      e.preventDefault();
+      act(e.key);
+    }
+  };
+  search.onblur = () => {
+    if (mode === "search") {
+      mode = "";
+      render();
+    }
+  };
+  area.onchange = () => {
+    reset();
+    render();
+  };
+  let frame;
+  const observer = new ResizeObserver(() => {
+    cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(render);
+  });
+  for (const el of [section, q(".toolbar"), q(".keys"), q(".status")])
+    observer.observe(el);
+  render();
+  return () => {
+    observer.disconnect();
+    cancelAnimationFrame(frame);
+  };
+}
+
+const el=s=>document.querySelector(s);
+const base='https://github.com/aangwijaya/zweihander';
+const files=base+'/releases/download/'+productTag+'/zwei-'+productTag+'-';
+const linux='curl -fsSL '+base+'/releases/latest/download/install.sh | sh';
+const options={
+ linux:[linux,files+'x86_64-unknown-linux-musl.tar.gz','Download .tar.gz','Shell'],
+ arm:[linux,files+'aarch64-unknown-linux-musl.tar.gz','Download .tar.gz','Shell'],
+ win:['irm '+base+'/releases/latest/download/install.ps1 | iex',files+'x86_64-pc-windows-msvc.zip','Download ZIP','PowerShell · Code only'],
+ mac:['cargo install --locked --git '+base+' zwei-tui',base+'/archive/refs/tags/'+productTag+'.tar.gz','Source .tar.gz','Cargo']
+};
+let timerCopy;
+const picker=el('#platform');
+picker.value=/Windows/.test(navigator.userAgent)?'win':/Macintosh/.test(navigator.userAgent)?'mac':'linux';
+function updateInstall(){
+ const [cmd,url,label,type]=options[picker.value];
+ const command=el('#command');
+ command.replaceChildren();
+ for(const part of cmd.split(/(?<=github[.]com\/|aangwijaya\/|zweihander\/|releases\/|latest\/|download\/)/)){
+   if(command.childNodes.length)command.append(document.createElement('wbr'));
+   command.append(part);
+ }
+ el('.download').href=url;
+ el('.download span').textContent=label;
+ el('#prompt').textContent=picker.value==='win'?'PS>':'$';
+ el('#note').textContent=type+' · Then run zwei.';
+ el('#copy').textContent='Copy';
+}
+picker.onchange=updateInstall;updateInstall();
+el('#copy').onclick=async()=>{
+ try{await navigator.clipboard.writeText(el('#command').textContent);el('#copy').textContent='Copied'}
+ catch{const range=document.createRange();range.selectNodeContents(el('#command'));const sel=getSelection();sel.removeAllRanges();sel.addRange(range);el('#copy').textContent='Ctrl/Cmd+C'}
+ clearTimeout(timerCopy);timerCopy=setTimeout(()=>el('#copy').textContent='Copy',1800)
+};
+initTerminal(el('#zwkeys'),false,row=>el('#access').textContent=row[0]+' · '+row[1]+' — '+row[4]);
+function sync(){
+ const demo=location.hash==='#demo' && innerHeight>=document.documentElement.scrollHeight || scrollY>0 && (el('#demo').getBoundingClientRect().top<innerHeight*.44 || scrollY+innerHeight>=document.documentElement.scrollHeight-2);
+ document.querySelectorAll('nav a').forEach((a,i)=>{a.classList.toggle('active',i===Number(demo));if(i===Number(demo))a.setAttribute('aria-current','location');else a.removeAttribute('aria-current')})
+}
+addEventListener('hashchange',sync);addEventListener('resize',sync);addEventListener('scroll',sync,{passive:true});sync();
+const word=el('i');
+word.replaceChildren(...Array.from(word.textContent,(c,i)=>{let s=document.createElement('span');s.textContent=c;s.style.setProperty('--i',i);return s}));
+word.classList.add('play');setTimeout(()=>word.classList.remove('play'),950);
+const steps=[
+ ['Key in browser bundle','Sample · .env.production:8 · NEXT_PUBLIC_API_KEY=EXAMPLE••••'],
+ ['Exposure · internet','Anyone can download the public app’s JavaScript and read this server key.'],
+ ['Rotate the key','Keep its replacement on the server and remove the old key from the browser bundle.']
+];
+let step=0,impact=-50,position=-42,originX=position;
+const controls=[...document.querySelectorAll('.story button')];
+function reveal(n){
+ originX=position;step=n;
+ controls.forEach((btn,i)=>btn.setAttribute('aria-pressed',String(i===step)));
+ const panel=el('.readout');
+ panel.children[0].textContent=steps[n][0];
+ panel.children[1].textContent=steps[n][1];
+ panel.classList.remove('enter');void panel.offsetWidth;panel.classList.add('enter');
+ impact=performance.now()/1000;el(".art").dispatchEvent(new Event("advance"));
+}
+controls.forEach((b,i)=>b.onclick=()=>reveal(i));
+el('.art').onclick=()=>reveal((step+1)%3);
+reveal(0);
+function animateSword(canvas) {
+  const ctx = canvas.getContext("2d"),
+    reduce = matchMedia("(prefers-reduced-motion: reduce)");
+  const center = canvas.width / 2;
+  const rect = (x, y, w, h, color) => {
+    ctx.fillStyle = color;
+    ctx.fillRect(center + x, y, w, h);
+  };
+  const floor=151;
+  const height = canvas.height;
+  let seed = 15;
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const dust = Array.from({ length: 54 }, () => [
+    Math.floor((rnd() - 0.5) * 740),
+    rnd() * floor,
+    rnd() * 6,
+  ]);
+  const matrix = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+  rect(-center, 0, canvas.width, height, "black");
+  const gray=v=>'rgb('+v+','+v+','+v+')';
+  for(let x=-425;x<425;x++){
+    const d=Math.abs(x);
+    const ridge=95+15*Math.sin(x*.023)+10*Math.sin(x*.063)+3*Math.sin(x*.16)-d*.1;
+    const shade=Math.min(1,(425-d)/65);
+    for(let y=0;y<151;y++){
+      let c=Math.min(102,y*.92);
+      const moon=Math.hypot(x,y-69);
+      if(moon<56)c=211+rnd()*15;
+      if(y>ridge+rnd()*3)c=45+(y-ridge)*.64;
+      if(y>122-d*.09+Math.sin(x*.034)*15+rnd()*3)c=25;
+      if(y>138-d*.08+Math.cos(x*.064)*7+rnd()*6)c=11;
+      c=Math.floor(c*shade/26+matrix[(y%4)*4+((x+428)%4)]/16)*26;
+      if(c)rect(x,y,1,1,gray(c))
+    }
+  }
+  for(let side of [-1,1]){
+    for(let j=0;j<7;j++){
+      const x=side*(154+j*12),y=Math.floor(45+rnd()*35),w=10;
+      rect(x,y,w,72,'#171717');
+      for(let k=0;k<w;k++){const h=Math.floor((5-Math.abs(k-5))*3.6);rect(x+k,y-h,1,h,'#171717')}
+      for(let k=0;k<4;k++)rect(x+3,y+5+9*k,1,3,'#aaa')
+    }
+    for(let j=0;j<95;j++){
+      const x=side*Math.floor(71+rnd()*355),y=151,h=Math.floor(7+Math.abs(x)*.13+rnd()*42);
+      for(let k=0;k<h;k++){
+        const w=Math.floor((k%13+k*.6)*.21);rect(x-w,y-h+k,2*w+1,1,j<45?'#111':'#030303')
+      }
+    }
+  }
+  for(let x=-425;x<425;x++){
+    const y=151+Math.floor(rnd()*2);
+    rect(x,y,1,1,gray(Math.floor(rnd()*140+80)));
+    for(let k=0;k<6;k++)rect(x,y+2+k*3,1,3,gray(Math.floor(rnd()*(6-k)*9)));
+    if(Math.abs(x)>104&&rnd()<.4)rect(x,145+Math.floor(rnd()*7),1,6,'#222')
+  }
+  for(let x=-425;x<425;x+=62){
+    for(let k=0;k<60;k++){
+      const y=Math.floor(187-Math.sqrt(900-(k-30)**2));
+      rect(x+k,y,1,44,'black');rect(x+k,y-1,1,1,'#555');
+    }
+  }
+  for(let j=0;j<4;j++){let x=51+j*12,y=43-j*4;rect(x,y,2,1,'#111');rect(x+2,y+1,2,1,'#111');rect(x+4,y,2,1,'#111')}
+  const bg = ctx.getImageData(0, 0, canvas.width, height);
+  el(".art").addEventListener("advance",()=>frame(performance.now()/1000));
+  function frame(t) {
+    ctx.putImageData(bg, 0, 0);
+    for (let [x, y, p] of dust) {
+      const a = Math.sin(p + t * 1.3);
+      if (a < 0) continue;
+      const j = Math.floor((y + floor - ((t * 4) % floor)) % floor);
+      ctx.globalAlpha = a * 0.8;
+      rect(x, j, 1, 1, "white");
+      if (a > 0.97 && p > 4) {
+        rect(x - 1, j, 3, 1, "white");
+        rect(x, j - 2, 1, 5, "white");
+      }
+    }
+    ctx.globalAlpha = 1;
+    if(reduce.matches)t=0;const age=reduce.matches?10:Math.max(0,t-impact);
+    const target=(step-1)*16;
+    const distance=target-originX;
+    const duration=Math.abs(distance)/29;
+    const walking=age<duration;
+    const phase=age*11.6;
+    position=walking?originX+distance*age/duration:target;
+    const swing=age-duration;
+    const strike=step===2&&swing>=0&&swing<.7;
+    const stride=walking?Math.sin(phase):0;
+    const lift=walking?Math.round(Math.abs(Math.sin(phase))*1.5):Math.round(Math.sin(reduce.matches?0:t*2.5)*.6);
+    const ink='#090909',mid='#777',white='#f8f8f8',steel='#c9c9c9',dark='#333',red='#de0029';
+    ctx.save();
+    ctx.translate(center+Math.round(position)*2,152);
+    ctx.scale(walking&&distance<0?-2:2,2);
+    function box(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),w,h)}
+    function line(x,y,u,v,w,c){
+      const len=Math.max(Math.abs(u-x),Math.abs(v-y),1);
+      for(let j=0;j<=len;j++)box(x+(u-x)*j/len-w/2,y+(v-y)*j/len-w/2,w,w,c)
+    }
+    box(-14,-1,29,2,ink);
+    for(const side of [-1,1]){
+      const foot=walking?side*stride*6:side*4;
+      const h=walking?Math.max(0,side*Math.cos(phase))*3:0;
+      const knee=side*2+foot*.45+h;
+      const shade=side===1?steel:mid;
+      line(side*2,-16-lift,knee,-9-h,6,ink);
+      line(knee,-9-h,foot,-3-h,5,ink);
+      line(knee,-9-h,foot,-4-h,3,shade);
+      box(knee-2,-11-h,4,3,dark);box(knee,-11-h,2,2,shade);
+      box(foot-2,-4-h,5,4,ink);box(foot+1,-3-h,4,3,ink);box(foot-1,-3-h,4,1,shade);
+    }
+    ctx.translate(0,-lift);
+    // A cloth mantle trails behind the pauldrons.
+    for(let n=0;n<26;n++){
+      let y=-28+Math.round(n*.5+Math.sin(n*.32-t*4)*n*.13);
+      let h= Math.max(2,Math.floor(6+n*.28-(n>18?(n-18)*1.2:0)));
+      if(n>21&&n%3===1)h-=3;
+      box(-4-n,y,h>0?1:0,h,ink);
+      box(-4-n,y,1,Math.max(1,h-2),'#780018');
+      box(-4-n,y,1,Math.max(1,Math.floor(h*.48)),red);
+    }
+    box(-6,-27,12,13,ink);box(-5,-26,10,7,mid);box(1,-25,5,5,white);
+    for(let j=0;j<3;j++){box(-5,-21+2*j,10,1,mid);box(2,-21+2*j,3,1,steel)}
+    box(-6,-16,13,2,ink);box(0,-16,3,2,steel);
+    box(-6,-14,12,2,dark);box(-7,-13,6,2,mid);
+    // Closed helm, narrow sight slit, vents and a swept plume.
+    box(-6,-38,13,10,ink);box(-4,-40,9,2,ink);box(-2,-41,5,1,ink);
+    box(-5,-37,11,7,mid);box(-3,-39,7,3,steel);box(-1,-40,4,2,white);
+    box(0,-38,5,9,steel);box(3,-38,2,8,white);
+    box(-1,-36,9,3,ink);box(4,-35,3,1,'#fff');
+    box(0,-33,8,4,ink);box(1,-33,6,4,steel);box(6,-33,1,4,white);
+    for(let j=2;j<=5;j+=2)box(j,-32,1,2,dark);
+    box(-4,-35,2,2,ink);box(-4,-35,1,1,white);
+    box(-6,-29,13,3,'#750014');box(-5,-29,12,2,red);
+    for(let j=0;j<15;j++){let y=-42-Math.sin(j*.29)*3+j*.28+Math.sin(t*4-j*.3)*j*.09;box(-1-j,y,1,j<11?3:2,red)}
+    const angle=strike?(swing<.21?.42-swing*7:swing<.42?-1.05+(swing-.21)*8.4:.71-(swing-.42)):walking?.38+.1*stride:.38;
+    const handX=7+(strike?3:0),handY=-18-(strike?3:0);
+    function swordPoint(a,b){return [handX+a*Math.cos(angle)-b*Math.sin(angle),handY+a*Math.sin(angle)+b*Math.cos(angle)]}
+    function bar(a,b,c,d,w,color){line(...swordPoint(a,b),...swordPoint(c,d),w,color)}
+    if(strike&&swing>.21&&swing<.46){
+      for(let j=0;j<20;j++){let a=angle-j*.055;box(handX+33*Math.cos(a),handY+33*Math.sin(a),1,2,j<10?white:red)}
+    }
+    bar(-6,0,32,0,3,ink);bar(6,0,29,0,5,ink);bar(6,0,30,0,3,mid);
+    bar(6,-1,29,-1,1,white);bar(6,0,32,0,1,steel);bar(4,-5,4,5,3,ink);bar(4,-5,4,5,1,white);
+    line(-5,-23,-4,-18,6,ink);line(-4,-18,handX,handY,5,ink);
+    line(-4,-18,handX,handY,3,mid);line(-3,-19,handX,handY-1,1,white);
+    box(-9,-25,9,5,ink);box(-7,-27,6,3,ink);box(-8,-24,7,3,mid);box(-6,-26,5,3,steel);box(-6,-26,4,1,white);
+    box(handX-2,handY-2,5,5,ink);box(handX-1,handY-2,3,3,steel);
+    ctx.restore();
+  }
+  let timer;
+  function start() {
+    clearInterval(timer);
+    frame(performance.now()/1000);
+    if (!reduce.matches && !document.hidden)
+      timer = setInterval(() => {
+        if (canvas.getBoundingClientRect().bottom > 0)
+          frame(performance.now() / 1000);
+      }, 50);
+  }
+  start();
+  reduce.addEventListener("change", start);
+  document.addEventListener("visibilitychange", start);
+  return () => {
+    clearInterval(timer);
+    reduce.removeEventListener("change", start);
+    document.removeEventListener("visibilitychange", start);
+    
+  };
+}
+
+animateSword(el('canvas'));</script></body></html>
