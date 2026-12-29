@@ -1,3 +1,4 @@
+import { sampleFindings, totals, samplePath } from "./src/lib/sample.js";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
@@ -388,5 +389,52 @@ test("Steel accents match the brand assets and terminal pointer", () => {
     const svg = readFileSync("build/" + name + ".svg", "utf8");
     assert.match(svg, /#719ac4/i);
     assert.doesNotMatch(svg, /#e4002b/i);
+  }
+});
+
+test("synthetic Findings match both sides of the report in both languages", () => {
+  for (const lang of [0, 1]) {
+    const t = (...labels) => labels[lang];
+    const rows = sampleFindings(t);
+    assert.equal(rows.length, 16);
+    assert.deepEqual(totals(rows, "Outside"), [1, 5, 1, 1]);
+    assert.deepEqual(totals(rows, "Inside"), [0, 6, 2, 0]);
+    assert.deepEqual(
+      rows.map((row) => row.confidence),
+      "High High Medium Medium High Medium High Low High High Low High High High High High".split(
+        " ",
+      ),
+    );
+    assert.ok(
+      rows.every(
+        (row) =>
+          row.confidence !== "Confirmed" && !row.evidence.includes("••••"),
+      ),
+    );
+    assert.ok(
+      rows
+        .filter((row) => row.area === "Host")
+        .every((row) => row.location === ""),
+    );
+    assert.equal(rows[3].evidence, "…(8)");
+    assert.equal(rows[9].evidence, "tcp 0.0.0.0:5432 (PostgreSQL)");
+    const path = samplePath(t);
+    assert.equal(path.score, 60);
+    assert.equal(path.confidence, "Low");
+    assert.deepEqual(
+      path.fields.slice(1, 4).map(([id]) => id),
+      ["T1552.001", "T1133", "T1213.006"],
+    );
+  }
+});
+test("built pages use masked sample evidence", () => {
+  for (const name of html) {
+    const page = read(name);
+    assert.ok(!page.includes("••••"), name);
+    if (!name.startsWith("docs"))
+      assert.ok(
+        page.includes("NEXT_PUBLIC_STRIPE_SECRET_KEY · FAKE…(24)"),
+        name,
+      );
   }
 });

@@ -5,23 +5,15 @@
   let {
     lang,
     onselect,
-  }: { lang: Locale; onselect: (value: Finding | undefined) => void } =
-    $props();
+  }: {
+    lang: Locale;
+    onselect: (value: Finding | undefined, paths: boolean) => void;
+  } = $props();
   const t = $derived(translate(lang));
   let root: HTMLDivElement;
   onMount(() =>
-    initTerminal(root, lang === "id", (row: string[] | null, index: number) =>
-      onselect(
-        !row
-          ? undefined
-          : {
-              name: row[0],
-              location: row[2],
-              exposure: row[1],
-              access: row[4],
-              index,
-            },
-      ),
+    initTerminal(root, lang === "id", (row: Finding | null, paths: boolean) =>
+      onselect(row ?? undefined, paths),
     ),
   );
 </script>
@@ -60,8 +52,8 @@
   <div class="accessible">
     <p id="terminal-instructions">
       {t(
-        "Use arrow keys to navigate, Enter for details and ? for help.",
-        "Gunakan tombol panah untuk berpindah, Enter untuk rincian dan ? untuk bantuan.",
+        "Use arrow keys to navigate, 4 for Attack paths, Enter for details and ? for help.",
+        "Gunakan tombol panah untuk berpindah, 4 untuk Attack paths, Enter untuk rincian dan ? untuk bantuan.",
       )}
     </p>
     <dl id="terminal-summary" aria-live="polite" aria-atomic="true"></dl>
@@ -72,6 +64,9 @@
       >
         {key}
       </button>{/each}
+    <button class="path-key" data-key="4" aria-pressed="false">
+      4 · Attack paths
+    </button>
   </div>
   <div class="status" role="status">
     <i class="status-dot" aria-hidden="true"></i><span data-status></span>

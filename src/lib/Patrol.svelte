@@ -10,24 +10,27 @@
   const steps = $derived([
     [
       "Finding",
-      t("Key in browser bundle", "Kunci di bundel browser"),
+      t(
+        "Public variable exposes a secret",
+        "Variabel publik memaparkan secret",
+      ),
       t("Sample", "Contoh") +
-        " · .env.production:8 · NEXT_PUBLIC_API_KEY=EXAMPLE••••",
+        " · .env.production:8 · NEXT_PUBLIC_STRIPE_SECRET_KEY · FAKE…(24)",
     ],
     [
       "Exposure",
       "Exposure · internet",
       t(
-        "Anyone can download the public app’s JavaScript and read this server key.",
-        "Siapa pun dapat mengunduh JavaScript aplikasi publik dan membaca kunci server ini.",
+        "Anyone can download the app's JavaScript and read this secret.",
+        "Siapa pun bisa mengunduh JavaScript aplikasi dan membaca secret ini.",
       ),
     ],
     [
       t("Next step", "Tindakan"),
       t("Rotate the key", "Ganti kunci"),
       t(
-        "Keep its replacement on the server and remove the old key from the browser bundle.",
-        "Simpan kunci baru di server dan hapus kunci lama dari bundel browser.",
+        "Keep the new secret on the server and rename the variable without NEXT_PUBLIC_.",
+        "Simpan secret baru di server dan ganti nama variabelnya tanpa NEXT_PUBLIC_.",
       ),
     ],
   ]);
@@ -60,8 +63,8 @@
     {manual
       ? t("Tap the bridge to move", "Ketuk jembatan untuk berjalan")
       : t(
-          "Tap the bridge or a step to move · Copy to strike",
-          "Ketuk untuk berjalan · Salin untuk menebas",
+          "Click the bridge to walk · Copy the command to swing the sword",
+          "Klik jembatan untuk berjalan · Salin perintah untuk mengayunkan pedang",
         )}
   </span>
 </button>
