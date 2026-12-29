@@ -123,7 +123,7 @@ test(
   },
 );
 const read = (name) => readFileSync("build/" + name, "utf8");
-const publicOrigin = "https://zweihander.wijayasakti.workers.dev";
+const publicOrigin = "https://zweihander.wijayasakti.dev";
 const html = files.filter((x) => x.endsWith(".html"));
 const source = (name) => readFileSync("src/" + name, "utf8");
 
@@ -145,8 +145,9 @@ for (const name of html) {
   test(name + " prerenders a localized share card", () => {
     const path = name === "index.html" ? "/" : "/" + name.slice(0, -5);
     const lang = path.endsWith("id") ? "id" : "en";
-    const image = "share/zweihander-steel-" + lang + ".jpg";
+    const image = "share/zweihander-steel-v2-" + lang + ".jpg";
     const head = page.split("</head>")[0];
+    assert.ok(!head.includes("workers.dev"));
     const meta = Object.fromEntries(
       Array.from(
         head.matchAll(/<meta (?:property|name)="([^"]+)" content="([^"]+)"/g),
@@ -159,6 +160,7 @@ for (const name of html) {
     assert.equal(meta["og:url"], publicOrigin + path);
     assert.equal(meta["og:locale"], lang === "en" ? "en_US" : "id_ID");
     assert.equal(meta["og:image"], publicOrigin + "/" + image);
+    assert.equal(meta["og:image:secure_url"], meta["og:image"]);
     assert.equal(meta["og:image:type"], "image/jpeg");
     assert.equal(meta["og:image:width"], "1200");
     assert.equal(meta["og:image:height"], "630");

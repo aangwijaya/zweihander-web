@@ -9,7 +9,7 @@
   const t = $derived(translate(lang));
   const home = $derived(t("/", "/id"));
   const other = $derived(manual ? t("/docs-id", "/docs") : t("/id", "/"));
-  const origin = "https://zweihander.wijayasakti.workers.dev";
+  const origin = "https://zweihander.wijayasakti.dev";
   const url = $derived(origin + (manual ? t("/docs", "/docs-id") : home));
   const title = $derived(
     manual
@@ -27,7 +27,7 @@
         )
       : overviewCopy(lang),
   );
-  const image = $derived(origin + "/share/zweihander-steel-" + lang + ".jpg");
+  const image = $derived(origin + "/share/zweihander-steel-v2-" + lang + ".jpg");
   const imageAlt = $derived(
     t(
       "Zweihander — Security audits. Offline. A knight rests on a sword on a moonlit bridge.",
@@ -75,6 +75,7 @@
   <meta property="og:title" content={title} />
   <meta property="og:description" content={description} />
   <meta property="og:image" content={image} />
+  <meta property="og:image:secure_url" content={image} />
   <meta property="og:image:type" content="image/jpeg" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
