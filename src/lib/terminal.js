@@ -1,3 +1,4 @@
+import { sampleFindings, samplePath, outside, totals } from "./sample.js";
 import { productTag } from "./site";
 
 export function initTerminal(root, idLocale, onFinding) {
@@ -6,193 +7,17 @@ export function initTerminal(root, idLocale, onFinding) {
     area = q("[data-area]"),
     search = q("[data-query]"),
     screen = q(".screen");
-  const data = {
-    Code: [
-      [
-        "Key in browser bundle",
-        "internet",
-        ".env.production:8",
-        "NEXT_PUBLIC_API_KEY=EXAMPLE••••",
-        "Anyone can download the public app’s JavaScript and read this server key.",
-        "Rotate the key and keep its replacement on the server.",
-        "Public app",
-      ],
-      [
-        "Published source map",
-        "internet",
-        "public/app.js.map",
-        "app.js.map",
-        "This public source map includes the app’s original source files.",
-        "Remove the map from the public build.",
-        "Public app",
-      ],
-      [
-        "Committed .env file",
-        "repo",
-        "config/.env:3",
-        "TOKEN=FAKE••••",
-        "Anyone with access to this private repository can read the committed token.",
-        "Rotate the token and remove the file from version control.",
-        "Repo readers",
-      ],
-      [
-        "Token in MCP config",
-        "repo",
-        ".mcp.json:12",
-        "Authorization: Bearer EXAMPLE••••",
-        "The MCP configuration includes a token visible to readers of this private repository.",
-        "Rotate the token and supply it outside version control.",
-        "Repo readers",
-      ],
-    ],
-    Host: [
-      [
-        "Redis on the network",
-        "network",
-        "redis.conf",
-        "bind 0.0.0.0",
-        "Clients on this internal network can reach the Redis port.",
-        "Restrict the listener to the interfaces that need it.",
-        "Internal clients",
-      ],
-      [
-        "Database listener",
-        "network",
-        "postgresql.conf",
-        "listen_addresses = '*'",
-        "The database accepts connections from this private network. Access to data still requires authentication.",
-        "Limit the listener to the required interfaces.",
-        "Internal clients",
-      ],
-      [
-        "Readable .env file",
-        "local",
-        "/srv/app/.env",
-        "-rw-r--r--   .env",
-        "Other users signed in to this server can read the app’s environment file.",
-        "Limit read access to the accounts that need it.",
-        "Local users",
-      ],
-      [
-        "App running as root",
-        "local",
-        "app.service",
-        "User=root",
-        "The local service runs with root privileges. A process running as the service inherits them.",
-        "Use a dedicated service account with limited permissions.",
-        "Local process",
-      ],
-    ],
-  };
-  data.Code.splice(
-    2,
-    0,
-    [
-      "Public debug output",
-      "internet",
-      "config/app.env:5",
-      "DEBUG=true",
-      "This public deployment returns diagnostic details in error responses.",
-      "Disable debug output in production.",
-      "Public app",
-    ],
-    [
-      "Public client token",
-      "internet",
-      "client/.env:4",
-      "VITE_SERVER_TOKEN=FAKE••••",
-      "A server token appears in the public client build.",
-      "Rotate the token and move the operation to the server.",
-      "Public app",
-    ],
-  );
-  data.Code.push(
-    [
-      "Shell on project open",
-      "repo",
-      ".vscode/tasks.json:16",
-      "runOn: folderOpen",
-      "A contributor can change a task that runs when a trusted workspace opens.",
-      "Review automatic tasks before trusting a workspace.",
-      "Repo contributor",
-    ],
-    [
-      "Unsafe model output",
-      "content",
-      "src/render.ts:42",
-      "innerHTML = modelOutput",
-      "Untrusted content can influence model output inserted as HTML.",
-      "Render text or sanitize HTML before display.",
-      "Content author",
-    ],
-  );
-  data.Host.splice(
-    2,
-    0,
-    [
-      "Admin port exposed",
-      "network",
-      "admin.conf",
-      "listen 0.0.0.0:8080",
-      "Internal clients can reach the administration panel.",
-      "Restrict access to the management network.",
-      "Internal clients",
-    ],
-    [
-      "SSH root login",
-      "network",
-      "sshd_config:12",
-      "PermitRootLogin yes",
-      "This SSH service permits direct root login from the private network with valid credentials.",
-      "Review privileged access and use named accounts.",
-      "Internal clients",
-    ],
-  );
-  data.Host.push(
-    [
-      "Readable private key",
-      "local",
-      "/srv/app/deploy.key",
-      "-rw-r--r--   deploy.key",
-      "Other local users can read the deployment key.",
-      "Restrict file access and rotate the key.",
-      "Local users",
-    ],
-    [
-      "Writable system path",
-      "local",
-      "/etc/example.d",
-      "drwxrwxrwx   example.d",
-      "Local users can modify this configuration directory.",
-      "Review ownership and remove unnecessary write access.",
-      "Local users",
-    ],
-  );
-  const attrs = {
-    Code: [
-      "High|Client exposure",
-      "Low|Config",
-      "Medium|Config",
-      "High|Client exposure",
-      "High|Secrets",
-      "High|AI leak",
-      "Medium|AI leak",
-      "Medium|LLM App",
-    ],
-    Host: [
-      "High|Network",
-      "Medium|Network",
-      "High|Network",
-      "Medium|SSH",
-      "High|Deploy",
-      "Medium|Deploy",
-      "High|Deploy",
-      "High|Filesystem",
-    ],
-  };
-  for (const a of Object.keys(data))
-    data[a].forEach((x, i) => x.push(...attrs[a][i].split("|")));
-
+  const t = (en, id) => (idLocale ? id : en);
+  const findings = sampleFindings(t);
+  const path = samplePath(t);
+  const paths = "Attack paths";
+  const source = () =>
+    area.value === "Both"
+      ? findings
+      : findings.filter((row) => row.area === area.value);
+  const fixed = ["All", "Outside", "Inside", paths];
+  let scroll = 0,
+    maxScroll = 0;
   const requested = Number(new URLSearchParams(location.search).get("finding"));
   let sel =
       Number.isInteger(requested) && requested >= 0 && requested < 16
@@ -207,111 +32,28 @@ export function initTerminal(root, idLocale, onFinding) {
     notice = "";
   const sev = ["Info", "Low", "Medium", "High", "Critical"],
     conf = ["Low", "Medium", "High", "Confirmed"];
-  // All evidence and report metadata are synthetic. Keep terminal labels and shortcuts familiar.
-
-  const t = (en, id) => (idLocale ? id : en);
-  if (idLocale) {
-    const translations = [
-      [
-        "Kunci di browser",
-        "Siapa pun bisa mengunduh JavaScript aplikasi publik ini dan membaca kunci server.",
-        "Rotasi kunci dan simpan penggantinya di server.",
-      ],
-      [
-        "Source map publik",
-        "Source map publik memuat kode sumber asli aplikasi.",
-        "Hapus source map dari build publik.",
-      ],
-      [
-        "Debug di produksi",
-        "Aplikasi publik ini menampilkan detail diagnostik saat terjadi kesalahan.",
-        "Matikan debug di produksi.",
-      ],
-      [
-        "Token di klien",
-        "Token server terlihat di build klien publik.",
-        "Rotasi token dan pindahkan operasi ke server.",
-      ],
-      [
-        "Berkas .env di repo",
-        "Kontributor repositori dapat mengakses token yang tersimpan di sini.",
-        "Rotasi token dan keluarkan berkas dari kontrol versi.",
-      ],
-      [
-        "Token di konfigurasi MCP",
-        "Kontributor repo bisa melihat token di konfigurasi MCP.",
-        "Rotasi token dan simpan di luar repositori.",
-      ],
-      [
-        "Shell saat proyek dibuka",
-        "Kontributor bisa mengubah tugas otomatis saat workspace tepercaya dibuka.",
-        "Tinjau tugas otomatis sebelum memercayai workspace.",
-      ],
-      [
-        "Output model tanpa filter",
-        "Konten luar bisa memengaruhi output model yang dimasukkan sebagai HTML.",
-        "Tampilkan teks atau sanitasi HTML terlebih dahulu.",
-      ],
-      [
-        "Redis di jaringan",
-        "Klien di jaringan internal bisa menjangkau port Redis.",
-        "Batasi akses ke antarmuka yang diperlukan.",
-      ],
-      [
-        "Akses basis data",
-        "Basis data menerima koneksi jaringan privat. Akses data tetap memerlukan autentikasi.",
-        "Batasi antarmuka yang menerima koneksi.",
-      ],
-      [
-        "Port admin terbuka",
-        "Klien internal dapat menjangkau panel admin.",
-        "Batasi akses ke jaringan pengelola.",
-      ],
-      [
-        "Login root lewat SSH",
-        "SSH menerima login root dengan kredensial valid dari jaringan privat.",
-        "Tinjau akses khusus dan gunakan akun individu.",
-      ],
-      [
-        "Akses berkas .env",
-        "Pengguna lain di server ini bisa membaca berkas lingkungan aplikasi.",
-        "Batasi izin baca sesuai kebutuhan akun.",
-      ],
-      [
-        "Aplikasi sebagai root",
-        "Proses layanan lokal ini mewarisi hak akses root.",
-        "Gunakan akun layanan dengan hak akses terbatas.",
-      ],
-      [
-        "Kunci privat terbaca",
-        "Pengguna lokal lain bisa membaca kunci deployment.",
-        "Batasi akses berkas dan rotasi kunci.",
-      ],
-      [
-        "Direktori bisa ditulis",
-        "Pengguna lokal bisa mengubah direktori konfigurasi ini.",
-        "Periksa kepemilikan dan batasi akses tulis.",
-      ],
-    ];
-    [...data.Code, ...data.Host].forEach((x, i) => {
-      [x[0], x[4], x[5]] = translations[i];
-    });
-  }
-
-  for (const a of ["Code", "Host"])
-    data[a].forEach((x, i) => x.push(a, [3, 2, 1, 2, 3, 2, 1, 2][i]));
-  const source = () =>
-    area.value === "Both" ? [...data.Code, ...data.Host] : data[area.value];
-  const outside = (x) => ["repo", "internet", "content"].includes(x[1]);
+  const hasPath = () => area.value === "Both";
+  const pathMatches = () =>
+    hasPath() &&
+    [path.name, ...path.fields.flat(), findings[3].name, findings[9].name]
+      .join(" ")
+      .toLowerCase()
+      .includes(search.value.toLowerCase());
   const views = () => [
-    "All",
-    "Outside",
-    "Inside",
+    ...fixed,
     ...["Code", "Host"]
       .filter((k) => area.value === k || area.value === "Both")
       .flatMap((k) => [
         k,
-        ...(open[k] ? [...new Set(data[k].map((x) => x[8]))] : []),
+        ...(open[k]
+          ? [
+              ...new Set(
+                source()
+                  .filter((row) => row.area === k)
+                  .map((row) => row.category),
+              ),
+            ]
+          : []),
       ]),
   ];
   const match = (x, v) =>
@@ -320,29 +62,29 @@ export function initTerminal(root, idLocale, onFinding) {
       ? outside(x)
       : v === "Inside"
         ? !outside(x)
-        : x[8] === v || x[9] === v);
-  const rows = () =>
-    source()
-      .map((x, i) => i)
-      .filter((i) => {
-        const x = source()[i];
-        return (
-          match(x, view) &&
-          sev.indexOf(x[7]) >= filters[0] &&
-          x[10] >= filters[1] &&
-          x.join(" ").toLowerCase().includes(search.value.toLowerCase())
-        );
-      })
-      .sort((a, b) => {
-        let x = source()[a],
-          y = source()[b];
-        return (
-          Number(outside(y)) - Number(outside(x)) ||
+        : x.category === v || x.area === v);
+  const rows = () => {
+    if (view === paths) return pathMatches() ? [0] : [];
+    return source()
+      .filter(
+        (row) =>
+          match(row, view) &&
+          sev.indexOf(row.severity) >= filters[0] &&
+          conf.indexOf(row.confidence) >= filters[1] &&
+          Object.values(row)
+            .join(" ")
+            .toLowerCase()
+            .includes(search.value.toLowerCase()),
+      )
+      .sort(
+        (a, b) =>
+          Number(outside(b)) - Number(outside(a)) ||
           (filters[3]
-            ? x[9].localeCompare(y[9])
-            : sev.indexOf(y[7]) - sev.indexOf(x[7]))
-        );
-      });
+            ? a.area.localeCompare(b.area)
+            : sev.indexOf(b.severity) - sev.indexOf(a.severity)),
+      )
+      .map((row) => row.index);
+  };
   const num = (n) => String(n).padStart(2, "0");
   const summary = q("#terminal-summary");
   const section = root.closest("section");
@@ -355,7 +97,13 @@ export function initTerminal(root, idLocale, onFinding) {
     const available = Math.min(640, Math.max(390, width * 0.6));
     let dialogText = "";
     const ids = rows();
-    if (!ids.includes(sel)) sel = ids[0] ?? -1;
+    const isPath = view === paths;
+    const count = isPath
+      ? num(ids.length)
+      : ids.length + (ids.length === 1 ? " Finding" : " Findings");
+    const listLabel = view + "  /  " + count;
+    q(".path-key").setAttribute("aria-pressed", String(isPath));
+    if (!isPath && !ids.includes(sel)) sel = ids[0] ?? -1;
     // Below 80 columns only the focused panel is shown. Preserve the same keys.
     const phone = width < 570;
     const W = phone
@@ -371,8 +119,8 @@ export function initTerminal(root, idLocale, onFinding) {
     const small = W <= 80,
       wide = W === 160,
       items = source(),
-      v = items[sel],
-      pos = ids.indexOf(sel);
+      v = isPath ? (ids.length ? path : null) : findings[sel],
+      pos = isPath ? 0 : ids.indexOf(sel);
     let cells = Array.from({ length: H }, () =>
       Array.from({ length: W }, () => [" ", "", ""]),
     );
@@ -395,50 +143,101 @@ export function initTerminal(root, idLocale, onFinding) {
         x + 2,
         y,
         " " + title + " ",
-        title.startsWith(["View", "Findings", "Detail"][panel]) ? "a" : "d",
+        title.startsWith(["View", isPath ? paths : "Findings", "Detail"][panel])
+          ? "a"
+          : "d",
         "",
         w - 4,
       );
     }
-    function text(x, y, w, str, c = "") {
+    function wrap(str, width) {
+      const lines = [];
       let line = "";
       for (let word of str.split(" ")) {
-        if (line && line.length + word.length + 1 > w) {
-          put(x, y++, line, c, "", w);
+        if (line && line.length + 1 + word.length > width) {
+          lines.push(line);
           line = "";
+        }
+        while (word.length > width) {
+          lines.push(word.slice(0, width));
+          word = word.slice(width);
         }
         line += (line ? " " : "") + word;
       }
-      put(x, y++, line, c, "", w);
-      return y;
+      return [...lines, line];
     }
-
     function cats(x, y, w, h) {
       box(x, y, w, h, "View");
       const vals = views(),
         start = Math.max(0, vals.indexOf(view) - (h - 4));
       vals.slice(start, start + h - 2).forEach((cat, j) => {
-        let Y = y + 1 + j + (small ? 0 : 1 + Math.floor(j / 4)),
-          id = "cat" + (start + j),
+        const Y =
+          y +
+          1 +
+          j +
+          (small ? 0 : 1) +
+          Number(start < fixed.length && start + j >= fixed.length);
+        if (Y >= y + h - 1) return;
+        const id = "cat" + (start + j),
           style = cat === view ? (panel === 0 ? "a" : "s") : "d",
-          prefix = ["All", "Outside", "Inside"].includes(cat)
+          prefix = fixed.includes(cat)
             ? j + start + 1 + " "
             : cat in open
               ? open[cat]
                 ? "− "
                 : "+ "
               : "  ";
-        put(x + 1, Y, (" " + prefix + cat).padEnd(w - 2), style, id, w - 2);
+        put(x + 1, Y, (" " + prefix + cat).padEnd(w - 5), style, id, w - 5);
         put(
           x + w - 4,
           Y,
-          num(items.filter((a) => match(a, cat)).length),
+          num(
+            cat === paths
+              ? Number(hasPath())
+              : items.filter((a) => match(a, cat)).length,
+          ),
           style,
           id,
         );
       });
     }
     function table(x, y, w, h) {
+      if (isPath) {
+        box(x, y, w, h, paths + " " + num(ids.length));
+        if (!v) {
+          wrap(
+            hasPath()
+              ? t("No matches", "Tidak ada hasil")
+              : t(
+                  "Select Code + Host to link both Findings.",
+                  "Pilih Code + Host untuk menghubungkan kedua Finding.",
+                ),
+            w - 4,
+          ).forEach((line, i) => put(x + 2, y + 2 + i, line, "d"));
+          return;
+        }
+        put(x + 2, y + 1, " #   Score   Confidence", "d");
+        put(x + 1, y + 3, ">", panel === 1 ? "r" : "d", "row0");
+        put(
+          x + 2,
+          y + 3,
+          (" 01  " + path.score + "      " + path.confidence).padEnd(w - 3),
+          "s",
+          "row0",
+        );
+        wrap(path.name, w - 5).forEach((line, i) =>
+          put(x + 3, y + 4 + i, line, "b", "row0"),
+        );
+        if (small)
+          put(
+            x + 3,
+            y + 8,
+            t("Enter: show steps", "Enter: lihat langkah"),
+            "m",
+            "row0",
+          );
+        return;
+      }
       box(x, y, w, h, "Findings " + ids.length + "/" + items.length);
       let cols =
         w >= 110
@@ -466,8 +265,8 @@ export function initTerminal(root, idLocale, onFinding) {
                   ["Finding", w - 23],
                 ]
               : [
-                  ["Sev", 4],
-                  ["Finding", w - 8],
+                  ["Sev", 5],
+                  ["Finding", w - 9],
                 ];
       if (phone)
         cols = [
@@ -483,7 +282,7 @@ export function initTerminal(root, idLocale, onFinding) {
         );
       for (let j = -1; j < Math.min(cap, ids.length - start); j++) {
         let i = ids[start + j],
-          a = items[i],
+          a = findings[i],
           Y = y + (j < 0 ? 1 : 3 + j * spacing),
           id = j < 0 ? "" : "row" + i,
           style = j < 0 ? "d" : i === sel ? "s" : "";
@@ -497,12 +296,14 @@ export function initTerminal(root, idLocale, onFinding) {
             j < 0
               ? label
               : {
-                  "#": num(i + 1),
-                  Sev: a[7] === "Medium" ? "MED" : a[7].toUpperCase(),
-                  Exposure: a[1],
-                  Category: a[8],
-                  Finding: a[0],
-                  Location: a[2],
+                  "#": num(start + j + 1),
+                  Sev:
+                    { Critical: "CRIT", Medium: "MED" }[a.severity] ??
+                    a.severity.toUpperCase(),
+                  Exposure: a.exposure,
+                  Category: a.category,
+                  Finding: a.name,
+                  Location: a.location,
                 }[label];
           put(
             xx,
@@ -526,41 +327,64 @@ export function initTerminal(root, idLocale, onFinding) {
         );
     }
     function detail(x, y, w, h) {
-      box(x, y, w, h, "Detail " + (v ? num(sel + 1) : ""));
+      box(x, y, w, h, "Detail " + (v ? num(pos + 1) : ""));
+      maxScroll = 0;
       if (!v) {
-        put(
-          x + 2,
-          y + 2,
-          t("No matching Findings", "Tidak ada Finding yang sesuai"),
-          "d",
-        );
+        put(x + 2, y + 2, t("No matches", "Tidak ada hasil"), "d");
         return;
       }
-      const X = x + 2,
-        T = w - 4;
-      let Y = y + (h > 22 ? 2 : 1);
-      Y = text(X, Y, T, v[0], "b");
-      Y += h > 22 ? 1 : 0;
-      for (const [k, t] of [
-        ["Severity", v[7]],
-        ["Confidence", conf[v[10]]],
-        ["Exposure", v[1]],
-        ["Category", v[8]],
-        ["Location", v[2]],
-      ]) {
-        put(X, Y, k, "d");
-        Y = text(X + 11, Y, T - 11, t);
+      const width = w - 4,
+        lines = [];
+      function add(str, style = "") {
+        for (const part of wrap(str, width)) lines.push([part, style]);
       }
-      const gap = h > 30 ? 3 : h > 25 ? 2 : h > 21 ? 1 : 0;
-      Y += gap;
-      put(X, Y++, t("EVIDENCE", "BUKTI"), "d");
-      Y = text(X, Y, T, v[3], "s");
-      Y += gap;
-      put(X, Y++, t("WHO HAS ACCESS?", "SIAPA YANG PUNYA AKSES?"), "d");
-      Y = text(X, Y, T, v[4]);
-      Y += gap;
-      put(X, Y++, t("NEXT STEP", "LANGKAH BERIKUTNYA"), "d");
-      text(X, Y, T, v[5]);
+      add(v.name, "b");
+      if (isPath) {
+        add("Score " + v.score + "  ·  Confidence " + v.confidence, "m");
+        for (const [label, value] of path.fields) {
+          if (h > 24 && !label.startsWith("T1")) add("");
+          add(label + " · " + value);
+        }
+      } else {
+        if (h > 22) add("");
+        for (const [label, value] of [
+          ["Severity", v.severity],
+          ["Confidence", v.confidence],
+          ["Exposure", v.exposure],
+          ["Category", v.category],
+          v.location ? ["Location", v.location] : ["Area", v.area],
+        ]) {
+          wrap(value, width - 11).forEach((part, i) =>
+            lines.push([part, "", i ? "" : label]),
+          );
+        }
+        for (const [label, value] of [
+          [t("EVIDENCE", "BUKTI"), v.evidence],
+          [t("WHO HAS ACCESS?", "SIAPA YANG PUNYA AKSES?"), v.access],
+          [t("NEXT STEP", "LANGKAH BERIKUTNYA"), v.next],
+        ]) {
+          if (h > 22) add("");
+          add(label, "d");
+          add(value, value === v.evidence ? "s" : "");
+        }
+      }
+      const capacity = h - 2;
+      maxScroll = Math.max(0, lines.length - capacity);
+      const offset = Math.min(scroll, maxScroll);
+      lines
+        .slice(offset, offset + capacity)
+        .forEach(([part, style, label], j) => {
+          const Y = y + 1 + j;
+          if (label) put(x + 2, Y, label, "d");
+          put(x + 2 + (label === undefined ? 0 : 11), Y, part, style);
+        });
+      if (maxScroll)
+        put(
+          x + w - 13,
+          y + h - 1,
+          " ↑↓ " + num(offset + 1) + "/" + num(maxScroll + 1) + " ",
+          "m",
+        );
     }
     const title = ` ZWEIHANDER ${productTag} `;
     put(1, 0, title, "a");
@@ -570,29 +394,21 @@ export function initTerminal(root, idLocale, onFinding) {
       "/  " + (area.value === "Both" ? "Code + Host" : area.value),
       "d",
     );
-    const preview = t(
-      "DESIGN PREVIEW  /  SIMULATION",
-      "PRATINJAU DESAIN  /  SIMULASI",
-    );
+    const preview = t("SIMULATED DATA", "DATA SIMULASI");
     put(W - preview.length - 1, 0, preview, "d");
     let X = 1;
     for (const side of ["Outside", "Inside"]) {
-      const a = items.filter((x) => match(x, side));
-      let t =
+      const counts = totals(items, side);
+      const label =
         side +
         " " +
-        num(a.length) +
-        "  " +
-        ["High", "Medium", "Low"]
-          .map(
-            (s, i) =>
-              a.filter((x) => x[7] === s).length +
-              " " +
-              ["high", "med", "low"][i],
-          )
-          .join("  ");
-      put(X, 2, t, "d");
-      X += t.length + 4;
+        num(counts.reduce((a, b) => a + b, 0)) +
+        " " +
+        counts
+          .map((n, i) => n + " " + ["crit", "high", "med", "low"][i])
+          .join(" ");
+      put(phone ? 1 : X, phone && side === "Inside" ? 3 : 2, label, "d");
+      X += label.length + 2;
     }
     if (!small)
       put(
@@ -604,28 +420,16 @@ export function initTerminal(root, idLocale, onFinding) {
         W - X - 3,
       );
     if (phone) {
-      for (let i = 0; i < 4; i++) put(0, i, " ".repeat(W));
+      put(0, 0, " ".repeat(W));
       put(1, 0, title, "a");
-      const simulation = t("SIMULATION", "SIMULASI");
-      put(W - simulation.length - 1, 0, simulation, "d");
-      put(
-        1,
-        2,
-        "Outside " +
-          num(items.filter(outside).length) +
-          "   Inside " +
-          num(items.filter((x) => !outside(x)).length) +
-          t("   / Search", "   / Cari"),
-        "d",
-        "search",
-      );
+      put(W - preview.length - 1, 0, preview, "d");
       if (panel === 0) cats(0, 4, W, H - 6);
       if (panel === 1) table(0, 4, W, H - 6);
       if (panel === 2) detail(0, 4, W, H - 6);
     } else if (small && panel === 2) detail(0, 4, W, H - 6);
     else if (small) {
-      cats(0, 4, 23, H - 6);
-      table(23, 4, W - 23, H - 6);
+      cats(0, 4, 24, H - 6);
+      table(24, 4, W - 24, H - 6);
     } else {
       const a = wide ? 27 : 24,
         b = wide ? 73 : 52;
@@ -645,13 +449,18 @@ export function initTerminal(root, idLocale, onFinding) {
               "↑↓ scroll  ← findings  Enter popup",
               "↑↓ gulir  ← Findings  Enter buka",
             );
+    if (isPath && panel === 1)
+      hints = t("← View  Enter steps  1 All", "← View  Enter langkah  1 Semua");
     if (mode === "detail" && v) {
       for (let j = 4; j < H - 2; j++) put(0, j, " ".repeat(W));
       detail(phone ? 0 : 3, 4, phone ? W : W - 6, H - 6);
-      hints = t(
-        "n/N next/prev  Esc close  Ctrl+C quit",
-        "n/N maju/mundur  Esc tutup  Ctrl+C keluar",
-      );
+      hints =
+        isPath || maxScroll
+          ? t("↑↓ scroll  Esc close", "↑↓ gulir  Esc tutup")
+          : t(
+              "n/N next/prev  Esc close  Ctrl+C quit",
+              "n/N maju/mundur  Esc tutup  Ctrl+C keluar",
+            );
     }
     if (["help", "export", "filter"].includes(mode)) {
       const opts =
@@ -687,6 +496,7 @@ export function initTerminal(root, idLocale, onFinding) {
                   "PgUp PgDn     Move by page",
                   "PgUp PgDn       Pindah halaman",
                 ),
+                t("4             Attack paths", "4               Attack paths"),
                 t("g / G         First / last", "g / G           Awal / akhir"),
                 t(
                   "1 2 3         All / Outside / Inside",
@@ -766,10 +576,8 @@ export function initTerminal(root, idLocale, onFinding) {
         (mode === "search"
           ? "/ " + search.value
           : notice ||
-            view +
-              "  /  " +
-              ids.length +
-              " Findings   " +
+            listLabel +
+              "   " +
               (search.value ? t("Search: ", "Cari: ") + search.value : ""))
       ).padEnd(W - 2),
       "s",
@@ -779,7 +587,7 @@ export function initTerminal(root, idLocale, onFinding) {
     if (!mode) {
       let k = 1;
       for (const [key, label] of [
-        ...(v ? [["x", t("edit", "ubah")]] : []),
+        ...(v?.location ? [["x", t("edit", "ubah")]] : []),
         ["r", t("rescan", "pindai")],
         ...(area.value === "Host" ? [["R", "sudo"]] : []),
         ["e", t("export", "ekspor")],
@@ -802,10 +610,7 @@ export function initTerminal(root, idLocale, onFinding) {
           : " " +
               hints +
               "   " +
-              (notice ||
-                (search.value
-                  ? " / " + search.value
-                  : view + " · " + ids.length + " Findings")),
+              (notice || (search.value ? " / " + search.value : listLabel)),
         "s",
         "",
         W - 2,
@@ -819,19 +624,21 @@ export function initTerminal(root, idLocale, onFinding) {
         export: t("Export", "Ekspor"),
         detail: "Detail",
         quit: t("Demo ended", "Demo selesai"),
-      }[mode] || ["View", "Findings", "Detail"][panel];
+      }[mode] || ["View", isPath ? paths : "Findings", "Detail"][panel];
     const status =
       notice ||
       (mode === "quit"
         ? t("Press Enter to restart.", "Tekan Enter untuk memulai lagi.")
-        : panelName + " · " + (v ? v[0] : t("No results", "Tidak ada hasil")));
+        : panelName +
+          " · " +
+          (v ? v.name : t("No results", "Tidak ada hasil")));
     if (q("[data-status]").textContent !== status)
       q("[data-status]").textContent = status;
     if (phone && !mode) {
       put(0, H - 1, " ".repeat(W));
       let cursor = 1;
       for (const [key, name] of [
-        ["x", t("edit", "ubah")],
+        ...(v?.location ? [["x", t("edit", "ubah")]] : []),
         ["r", t("scan", "pindai")],
         ["e", t("export", "ekspor")],
         ["/", t("find", "cari")],
@@ -844,12 +651,7 @@ export function initTerminal(root, idLocale, onFinding) {
         cursor += name.length + 3;
       }
     }
-    if (!v) onFinding(null, -1);
-    else onFinding(
-        v,
-        data.Code.includes(v) ? data.Code.indexOf(v) : 8 + data.Host.indexOf(v),
-      );
-    q(".toolbar a").hidden = !v;
+    onFinding(findings[sel] ?? null, isPath);
     screen.setAttribute(
       "aria-label",
       `Zweihander ${productTag} · ` +
@@ -857,21 +659,31 @@ export function initTerminal(root, idLocale, onFinding) {
         " · " +
         panelName +
         " · " +
-        (v ? v[0] + " " + v[1] : "—"),
+        (v ? v.name + " " + (isPath ? paths : v.exposure) : "—"),
     );
     const fields = dialogText
       ? [[panelName, dialogText]]
       : mode === "quit" || !v
         ? []
-        : [
-            ["Finding", v[0]],
-            ["Severity", v[7]],
-            ["Exposure", v[1]],
-            [t("Location", "Lokasi"), v[2]],
-            [t("Evidence", "Bukti"), v[3]],
-            [t("Who has access?", "Siapa yang punya akses?"), v[4]],
-            [t("Next step", "Langkah berikutnya"), v[5]],
-          ];
+        : isPath
+          ? [
+              [paths, v.name],
+              ["Score", String(v.score)],
+              ["Confidence", v.confidence],
+              ...path.fields,
+            ]
+          : [
+              ["Finding", v.name],
+              ["Confidence", v.confidence],
+              ["Severity", v.severity],
+              ["Exposure", v.exposure],
+              v.location
+                ? [t("Location", "Lokasi"), v.location]
+                : ["Area", v.area],
+              [t("Evidence", "Bukti"), v.evidence],
+              [t("Who has access?", "Siapa yang punya akses?"), v.access],
+              [t("Next step", "Langkah berikutnya"), v.next],
+            ];
     const description = JSON.stringify(fields);
     if (description !== previousSummary) {
       previousSummary = description;
@@ -923,6 +735,7 @@ export function initTerminal(root, idLocale, onFinding) {
   }
 
   function reset() {
+    scroll = 0;
     sel = 0;
     view = "All";
     panel = 1;
@@ -936,7 +749,7 @@ export function initTerminal(root, idLocale, onFinding) {
     notice = "";
     const ids = rows(),
       vv = views(),
-      a = source()[sel],
+      a = view === paths ? (ids.length ? path : null) : findings[sel],
       p = ids.indexOf(sel);
     const shift = (pos, n) =>
       Math.min(
@@ -965,6 +778,16 @@ export function initTerminal(root, idLocale, onFinding) {
       close = ["Escape", "q"].includes(k),
       up = ["ArrowUp", "k"].includes(k),
       down = ["ArrowDown", "j"].includes(k);
+    if (
+      (mode === "detail" || (!mode && panel === 2)) &&
+      (up || down || ["PageUp", "PageDown", "g", "G"].includes(k))
+    ) {
+      scroll = shift(Math.min(scroll, maxScroll), maxScroll + 1);
+      render();
+      return;
+    }
+    scroll = 0;
+    if ((k === "4" || k === "1") && mode === "detail") mode = "";
     if (mode === "quit") {
       if (k === "Enter" || k === "restart") reset();
     } else if (k === "Ctrl+C") mode = "quit";
@@ -972,7 +795,8 @@ export function initTerminal(root, idLocale, onFinding) {
       if (close || k === "?" || k === "Enter") mode = "";
     } else if (mode === "detail") {
       if (close || k === "Enter") mode = "";
-      else if (k === "n" || k === "N") sel = ids[shift(p, ids.length)];
+      else if (view !== paths && (k === "n" || k === "N"))
+        sel = ids[shift(p, ids.length)];
     } else if (mode === "filter") {
       if (close || k === "f") mode = "";
       else if (up || down) menu = shift(menu, 5);
@@ -1001,11 +825,12 @@ export function initTerminal(root, idLocale, onFinding) {
         screen.focus({ preventScroll: true });
       }
     } else if (k.startsWith("cat")) {
-      panel = 0;
       view = vv[+k.slice(3)];
+      panel = view === paths || root.clientWidth < 570 ? 1 : 0;
     } else if (k.startsWith("row")) {
       panel = 1;
-      sel = +k.slice(3);
+      if (view === paths) panel = 2;
+      else sel = +k.slice(3);
     } else if (k === "q") mode = "quit";
     else if (k === "?") mode = "help";
     else if (k === "f" || k === "e") {
@@ -1014,8 +839,8 @@ export function initTerminal(root, idLocale, onFinding) {
     } else if (k === "/" || k === "search") {
       mode = "search";
       search.focus();
-    } else if (k === "x" && a)
-      notice = t("Preview only · ", "Pratinjau · ") + a[2];
+    } else if (k === "x" && a?.location)
+      notice = t("Preview only · ", "Pratinjau · ") + a.location;
     else if (k === "R" && area.value === "Host")
       notice = t(
         "Simulation only · No elevated access",
@@ -1026,8 +851,10 @@ export function initTerminal(root, idLocale, onFinding) {
         "Simulated rescan · Sample data only",
         "Simulasi ulang · Data contoh",
       );
-    else if (["1", "2", "3"].includes(k)) view = vv[+k - 1];
-    else if (k === "Tab" || k === "BackTab")
+    else if (["1", "2", "3", "4"].includes(k)) {
+      view = vv[+k - 1];
+      panel = 1;
+    } else if (k === "Tab" || k === "BackTab")
       panel = (panel + (k === "Tab" ? 1 : 2)) % 3;
     else if (k === "Escape" && search.value) search.value = "";
     else if (left || k === "Escape") panel = Math.max(0, panel - 1);
@@ -1039,7 +866,8 @@ export function initTerminal(root, idLocale, onFinding) {
       } else if (a) mode = "detail";
     } else if (up || down || ["PageUp", "PageDown", "g", "G"].includes(k)) {
       if (panel === 0) view = vv[shift(vv.indexOf(view), vv.length)];
-      else if (panel === 1 && ids.length) sel = ids[shift(p, ids.length)];
+      else if (panel === 1 && view !== paths && ids.length)
+        sel = ids[shift(p, ids.length)];
     }
     render();
   }
@@ -1078,12 +906,14 @@ export function initTerminal(root, idLocale, onFinding) {
             "↑": "ArrowUp",
             "↓": "ArrowDown",
             Esc: "Escape",
-          }[b.dataset.key] || b.dataset.key,
+          }[b.dataset.key] ||
+            (b.dataset.key === "4" && view === paths ? "1" : b.dataset.key),
         );
       }),
   );
   search.onfocus = () => {
     mode = "search";
+    scroll = 0;
     render();
   };
   search.oninput = () => {

@@ -46,10 +46,11 @@
   ]);
   let patrol: Patrol;
   let finding = $state<Finding>();
+  let showingPaths = $state(false);
 </script>
 
 <div class="home">
-  <Header {lang} selection={finding?.index} />
+  <Header {lang} selection={showingPaths ? undefined : finding?.index} />
   <main>
     <section id="overview">
       <h1>
@@ -84,12 +85,30 @@
         <h2>{t("Audit demo", "Demo audit")}</h2>
         <small>{t("Simulated report", "Simulasi laporan")}</small>
       </div>
-      <Terminal {lang} onselect={(value) => (finding = value)} />
+      <Terminal
+        {lang}
+        onselect={(value, paths) => {
+          finding = value;
+          showingPaths = paths;
+        }}
+      />
     </section>
     <section id="exposure">
-      {#if finding}<p>
-          <strong>{finding.name} · {finding.exposure}</strong> — {finding.access}
-        </p>{/if}
+      <div class="access-summary">
+        <p class:inactive={showingPaths}>
+          {#if finding}
+            <strong>{finding.name} · {finding.exposure}</strong> — {finding.access}
+          {:else}
+            {t("No matching Findings.", "Tidak ada Finding yang sesuai.")}
+          {/if}
+        </p>
+        <p class:inactive={!showingPaths}>
+          <strong>Attack paths · repo + network</strong> — {t(
+            "This path requires read access to the repo and network access to the database port.",
+            "Jalur ini memerlukan akses baca ke repo dan akses jaringan ke port basis data.",
+          )}
+        </p>
+      </div>
       <a href={docs + "#exposure"}>
         {t("Understanding Exposure", "Memahami Exposure")} →
       </a>

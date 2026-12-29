@@ -551,7 +551,15 @@ dt small {
     14px/1.6 Consolas,
     monospace;
 }
+/* Both summaries size a single grid cell so switching views keeps the footer in place. */
+.access-summary {
+  display: grid;
+}
+.access-summary .inactive {
+  visibility: hidden;
+}
 #exposure p {
+  grid-area: 1 / 1;
   font: inherit;
   color: #ccc;
   margin: 0 0 6px;
@@ -1130,6 +1138,9 @@ article .fine a {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
   }
+  .keys .path-key {
+    grid-column: 1 / -1;
+  }
   .keys button {
     min-height: 40px;
   }
@@ -1149,6 +1160,9 @@ article .fine a {
   #overview h1 {
     font-size: 11.6vw;
     line-height: 1.02;
+  }
+  #zwkeys .status {
+    min-height: 2lh;
   }
   #overview h1 i {
     display: block;
@@ -1207,7 +1221,7 @@ article .fine a {
   }
   .picker select {
     font-size: 13px;
-    max-width: 119px;
+    max-width: 130px;
   }
   .fine {
     gap: 0 8px;
@@ -1234,13 +1248,14 @@ article .fine a {
     justify-content: center;
   }
   .fine span {
+    text-align: center;
     max-width: 100%;
   }
   .picker label {
     font-size: 12px;
   }
   .picker select {
-    max-width: 104px;
+    max-width: 128px;
   }
   .copy-btn {
     min-width: 66px;
@@ -1361,5 +1376,25 @@ article .fine a {
   .manual nav a.active {
     color: white;
     background: #191919;
+  }
+}
+
+.keys .path-key[aria-pressed="true"] {
+  color: var(--steel-light);
+  border-color: var(--steel);
+}
+.hint,
+.fine span {
+  text-wrap: balance;
+}
+@media (max-width: 640px) {
+  .fine {
+    flex-wrap: nowrap;
+  }
+  .fine span {
+    min-width: 0;
+  }
+  .fine .download {
+    flex: none;
   }
 }

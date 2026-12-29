@@ -80,10 +80,14 @@
   <div class="fine">
     <span>
       {platform === "win"
-        ? t("PowerShell · Code only", "PowerShell · Khusus Code")
+        ? t(
+            "PowerShell · On Windows, scans code only",
+            "PowerShell · Di Windows hanya memindai kode",
+          )
         : platform === "mac"
           ? "Cargo"
-          : "Shell"} · {t("Then run", "Lalu jalankan")} <code>zwei</code>.
+          : "Shell"} · {t("Run", "Jalankan")} <code>zwei</code>
+      {t("inside a repo.", "di dalam repo.")}
     </span>
     <a class="download" href={option.url}>
       <b aria-hidden="true">↓</b>{platform === "mac"
