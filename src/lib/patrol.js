@@ -1,6 +1,10 @@
 export function createPatrol(canvas, bridge) {
   const ctx = canvas.getContext("2d"),
     reduce = matchMedia("(prefers-reduced-motion: reduce)");
+  const palette = getComputedStyle(canvas);
+  const accent = palette.getPropertyValue("--steel").trim();
+  const light = palette.getPropertyValue("--steel-light").trim();
+  const shadow = palette.getPropertyValue("--steel-shadow").trim();
   const center = canvas.width / 2;
   const rect = (x, y, w, h, color) => {
     ctx.fillStyle = color;
@@ -225,8 +229,8 @@ export function createPatrol(canvas, bridge) {
       const x = Math.round(2 * target);
       const y = 141 + Math.round(Math.sin(t * 7) * 2);
       for (let n = 0; n < 4; n++)
-        rect(x - 4 + n, y + n, 9 - 2 * n, 1, "#ff3155");
-      rect(x - 4, 151, 9, 1, "#ff3155");
+        rect(x - 4 + n, y + n, 9 - 2 * n, 1, light);
+      rect(x - 4, 151, 9, 1, light);
     } else if (state === "slash") {
       if (age < 0.41) pose = blend(startPose, windup, age / 0.41);
       else if (age < 0.69) {
@@ -247,8 +251,7 @@ export function createPatrol(canvas, bridge) {
       mid = "#777",
       white = "#f8f8f8",
       steel = "#c9c9c9",
-      dark = "#333",
-      red = "#de0029";
+      dark = "#333";
     ctx.save();
     ctx.translate(center + Math.round(pos) * 2, 152);
     ctx.scale(direction * 2, 2);
@@ -292,8 +295,8 @@ export function createPatrol(canvas, bridge) {
       );
       if (n > 21 && n % 3 === 1) h -= 3;
       box(-4 - n, y, h > 0 ? 1 : 0, h, ink);
-      box(-4 - n, y, 1, Math.max(1, h - 2), "#780018");
-      box(-4 - n, y, 1, Math.max(1, Math.floor(h * 0.48)), red);
+      box(-4 - n, y, 1, Math.max(1, h - 2), shadow);
+      box(-4 - n, y, 1, Math.max(1, Math.floor(h * 0.48)), accent);
     }
 
     box(-6, -27, 12, 13, ink);
@@ -324,15 +327,15 @@ export function createPatrol(canvas, bridge) {
     for (let j = 2; j <= 5; j += 2) box(j, -32, 1, 2, dark);
     box(-4, -35, 2, 2, ink);
     box(-4, -35, 1, 1, white);
-    box(-6, -29, 13, 3, "#750014");
-    box(-5, -29, 12, 2, red);
+    box(-6, -29, 13, 3, shadow);
+    box(-5, -29, 12, 2, accent);
     for (let j = 0; j < 15; j++) {
       let y =
         -42 -
         Math.sin(j * 0.29) * 3 +
         j * 0.28 +
         Math.sin(t * 4 - j * 0.3) * j * 0.09;
-      box(-1 - j, y, 1, j < 11 ? 3 : 2, red);
+      box(-1 - j, y, 1, j < 11 ? 3 : 2, accent);
     }
     function point(a, b = 0) {
       return [
@@ -359,7 +362,7 @@ export function createPatrol(canvas, bridge) {
       bar(0, -7, 0, 7, 3, ink);
       bar(0, -7, 0, 7, 1, white);
       for (const a of [-1, 1]) bar(0, 7 * a, 2, 8 * a, 2, mid);
-      bar(0, 0, 0, 0, 3, red);
+      bar(0, 0, 0, 0, 3, accent);
     }
     function arm(side, hand) {
       const [x, y] = hand,
@@ -408,7 +411,7 @@ export function createPatrol(canvas, bridge) {
           gy + 24 * Math.sin(a),
           1,
           2,
-          k < 12 ? white : k < 23 ? steel : red,
+          k < 12 ? white : k < 23 ? steel : accent,
         );
       }
     }
@@ -421,7 +424,7 @@ export function createPatrol(canvas, bridge) {
           y - Math.sin(f * Math.PI) * (2 + (j % 5)),
           1,
           1,
-          j % 2 ? red : white,
+          j % 2 ? accent : white,
         );
       }
     }

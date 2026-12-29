@@ -27,7 +27,7 @@
         )
       : overviewCopy(lang),
   );
-  const image = $derived(origin + "/share/zweihander-patrol-" + lang + ".jpg");
+  const image = $derived(origin + "/share/zweihander-steel-" + lang + ".jpg");
   const imageAlt = $derived(
     t(
       "Zweihander — Security audits. Offline. A knight rests on a sword on a moonlit bridge.",
@@ -95,7 +95,7 @@
     >
       <path
         d="M10 1h4v3h-1v6h-2V4h-1zM9 12h6v14h-1v2h-1v2h-2v-2h-1v-2H9z"
-      /><path fill="#e4002b" d="M4 9h16v2h2v3h-3v-2H5v2H2v-3h2z" />
+      /><path fill="var(--steel)" d="M4 9h16v2h2v3h-3v-2H5v2H2v-3h2z" />
     </svg>Zweihander
   </a>
   <nav>

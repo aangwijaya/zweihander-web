@@ -145,7 +145,7 @@ for (const name of html) {
   test(name + " prerenders a localized share card", () => {
     const path = name === "index.html" ? "/" : "/" + name.slice(0, -5);
     const lang = path.endsWith("id") ? "id" : "en";
-    const image = "share/zweihander-patrol-" + lang + ".jpg";
+    const image = "share/zweihander-steel-" + lang + ".jpg";
     const head = page.split("</head>")[0];
     const meta = Object.fromEntries(
       Array.from(
@@ -370,5 +370,21 @@ test("all installations show a platform picker, a copy action and a direct downl
     );
     assert.match(page, /style-src-attr 'unsafe-hashes' 'sha256-/);
     if (!file.startsWith("docs")) assert.match(page, /class="story"/);
+  }
+});
+
+test("Steel accents match the brand assets and terminal pointer", () => {
+  const css = source("app.css");
+  assert.match(css, /--steel: #719ac4;/);
+  assert.match(css, /--steel-light: #a6c7e8;/);
+  assert.match(css, /--steel-shadow: #334f73;/);
+  assert.match(
+    css,
+    /\.screen \.r \{[^}]*background: var\(--steel\);[^}]*color: var\(--terminal-surface\);/,
+  );
+  for (const name of ["favicon", "mark", "logo"]) {
+    const svg = readFileSync("build/" + name + ".svg", "utf8");
+    assert.match(svg, /#719ac4/i);
+    assert.doesNotMatch(svg, /#e4002b/i);
   }
 });

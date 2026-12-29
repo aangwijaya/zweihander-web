@@ -2,9 +2,11 @@
   color-scheme: dark;
   --fog: #a0a0a0;
   --edge: #484848;
-  --red: #e4002b;
-  --arrow: #ff5466;
-  --terminal-accent: #ff4766;
+  --steel: #719ac4;
+  --steel-light: #a6c7e8;
+  --steel-shadow: #334f73;
+  --arrow: var(--steel-light);
+  --terminal-accent: var(--steel-light);
   --pad: clamp(18px, 3.5vw, 80px);
   font:
     400 16px/1.42 Inter,
@@ -113,7 +115,7 @@ button {
   width: 9px;
   height: 9px;
   margin-right: 8px;
-  background: var(--red);
+  background: var(--steel);
   border-radius: 50%;
 }
 .status {
@@ -131,7 +133,7 @@ button {
   --terminal-line: #666;
   --terminal-badge: #dedede;
   --terminal-selection: #232323;
-  --terminal-highlight: #343434;
+  --terminal-highlight: var(--steel-shadow);
 }
 #zwkeys .zt {
   container-type: inline-size;
@@ -194,8 +196,8 @@ button {
   color: white;
 }
 #zwkeys .screen .r {
-  background: var(--red);
-  color: #fff;
+  background: var(--steel);
+  color: var(--terminal-surface);
   font-weight: bold;
 }
 #zwkeys .screen .m {
@@ -285,7 +287,7 @@ header nav a.active {
 header .active:after {
   content: "";
   height: 2px;
-  background: var(--red);
+  background: var(--steel);
   position: absolute;
   bottom: 0;
   left: 0;
@@ -332,7 +334,7 @@ b {
 }
 a:hover,
 button:enabled:not(.screen):hover {
-  color: #ff5466;
+  color: var(--steel-light);
 }
 a:hover b {
   transform: translate(3px, -3px);
@@ -374,7 +376,7 @@ input {
 }
 aside {
   margin: 22px 0 38px;
-  border-left: 2px solid var(--red);
+  border-left: 2px solid var(--steel);
   padding-left: 14px;
 }
 footer {
@@ -542,7 +544,7 @@ dt small {
   border-radius: 0;
 }
 #exposure {
-  border-left: 2px solid var(--red);
+  border-left: 2px solid var(--steel);
   padding: 0 14px;
   margin: 24px 0 42px;
   font:
@@ -627,8 +629,8 @@ article h2:before {
   height: 7px;
   margin-right: 14px;
   vertical-align: middle;
-  background: var(--red);
-  box-shadow: 3px -3px #750019;
+  background: var(--steel);
+  box-shadow: 3px -3px var(--steel-shadow);
 }
 article h3 {
   margin-top: 38px;
@@ -788,10 +790,10 @@ article h3 {
 }
 .copy-btn:hover {
   background: white;
-  box-shadow: inset 0 -3px #e4002b;
+  box-shadow: inset 0 -3px var(--steel);
 }
 .copy-btn:focus-visible {
-  box-shadow: inset 0 0 0 3px #ff355a;
+  box-shadow: inset 0 0 0 3px var(--steel-light);
 }
 .copy-btn:active {
   transform: translateY(1px);
@@ -806,7 +808,7 @@ article h3 {
     monospace;
 }
 .shell > span {
-  color: #ff355a;
+  color: var(--steel-light);
   font-weight: bold;
   user-select: none;
 }
@@ -951,14 +953,14 @@ article h3 {
 }
 .story button[aria-pressed="true"] span,
 .story button:enabled:not(.screen):hover {
-  color: #ff4766;
+  color: var(--steel-light);
 }
 .story button[aria-pressed="true"]:before {
   position: absolute;
   content: "";
   left: 0;
   top: -2px;
-  background: #e4002b;
+  background: var(--steel);
   height: 3px;
   width: 100%;
   animation: draw 0.32s steps(16);
