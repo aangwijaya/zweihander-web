@@ -95,13 +95,13 @@ export function animateSword(canvas) {
         guardY + i,
         2 * w,
         1,
-        i === 0 ? "#ff5268" : i > 3 ? "#9e001c" : "#e4002b",
+        i === 0 ? "#a6c7e8" : i > 3 ? "#334f73" : "#719ac4",
       );
     }
     for (let i = 0; i < 4; i++) {
       const w = edge - 3 + i;
-      rect(-w, bladeY + i, 6, 1, "#bb0024");
-      rect(w - 6, bladeY + i, 6, 1, "#bb0024");
+      rect(-w, bladeY + i, 6, 1, "#334f73");
+      rect(w - 6, bladeY + i, 6, 1, "#334f73");
     }
   }
 
