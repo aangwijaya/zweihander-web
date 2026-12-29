@@ -5,5 +5,14 @@
   "assets": {
     "directory": "./build"
   },
+  // Keep zweihander.wijayasakti.workers.dev on: adding routes would turn it off otherwise.
+  "workers_dev": true,
+  "preview_urls": true,
+  "routes": [
+    {
+      "pattern": "zweihander.wijayasakti.dev",
+      "custom_domain": true
+    }
+  ],
   "previews": {}
 }
